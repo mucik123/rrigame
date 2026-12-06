@@ -1,0 +1,26 @@
+import { PLAYER_SPEED } from "./config.js";
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+export const world = {
+  canvas,
+  ctx,
+  W: canvas.width,
+  H: canvas.height,
+  player: {
+    x: canvas.width / 2 - 16,
+    y: canvas.height / 2 - 16,
+    w: 32,
+    h: 32,
+    speed: PLAYER_SPEED,
+    color: "#d4f63b",
+  },
+  keys: {
+    w: false,
+    a: false,
+    s: false,
+    d: false,
+    shift: false,
+  },
+};
