@@ -1,17 +1,81 @@
-import { CONTACT_DAMAGE, HURT_COOLDOWN } from "./config.js";
+import { CONTACT_DAMAGE, ENEMY_BASE_COUNT, ENEMY_SIZE, HURT_COOLDOWN, walls } from "./config.js";
 import { aabbOverlap } from "./collision.js";
 import { world } from "./world.js";
 
-// Preveri stik igralca z nevarnostmi (enemy in opcijski hazards) ter uporabi hurtTimer
+// Poišče veljavno pozicijo na robu platna, ki se ne prekriva z igralcem ali zidovi
+function findEdgeSpawnPosition(w, h) {
+  const { W, H, player } = world;
+  const maxX = Math.max(0, W - w);
+  const maxY = Math.max(0, H - h);
+
+  // Poskusi več naključnih točk na 4 robovih platna
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const edge = Math.floor(Math.random() * 4);
+    let x = 0;
+    let y = 0;
+
+    if (edge === 0) {
+      // Zgornji rob
+      x = Math.random() * maxX;
+      y = 0;
+    } else if (edge === 1) {
+      // Desni rob
+      x = maxX;
+      y = Math.random() * maxY;
+    } else if (edge === 2) {
+      // Spodnji rob
+      x = Math.random() * maxX;
+      y = maxY;
+    } else {
+      // Levi rob
+      x = 0;
+      y = Math.random() * maxY;
+    }
+
+    const candidate = { x, y, w, h };
+    const hitsPlayer = aabbOverlap(candidate, player);
+    const hitsWall = walls.some((wall) => aabbOverlap(candidate, wall));
+
+    // Ne postavi sovražnika v zid ali neposredno na igralca
+    if (!hitsPlayer && !hitsWall) {
+      return { x, y };
+    }
+  }
+
+  // Rezervna pozicija na robu, če bi bila naključna mesta zasedena
+  return { x: 0, y: 0 };
+}
+
+// Nastavi številko vala n in napolni world.enemies (npr. 2 + n sovražnikov na robu)
+export function spawnWave(n) {
+  const { enemies } = world;
+  world.wave = n;
+  enemies.length = 0;
+
+  const count = ENEMY_BASE_COUNT + n;
+  for (let i = 0; i < count; i++) {
+    const pos = findEdgeSpawnPosition(ENEMY_SIZE, ENEMY_SIZE);
+    enemies.push({
+      x: pos.x,
+      y: pos.y,
+      w: ENEMY_SIZE,
+      h: ENEMY_SIZE,
+      hp: 1, // zdravje sovražnika v valu
+      color: "#b90000",
+    });
+  }
+}
+
+// Preveri stik igralca z nevarnostmi (seznam enemies in opcijski hazards) ter uporabi hurtTimer
 export function updateEnemies() {
-  const { player, enemy, hazards } = world;
+  const { player, enemies, hazards } = world;
 
   // Še vedno teče cooldown po zadnjem zadetku, zato škode ne dodelimo
   if (player.hurtTimer > 0) return;
 
-  // Združi dummy sovražnika in morebitne dodatne cone nevarnosti (če obstajajo)
+  // Združi aktivne sovražnike in morebitne dodatne cone nevarnosti (če obstajajo)
   const dangers = [];
-  if (enemy) dangers.push(enemy);
+  if (Array.isArray(enemies)) dangers.push(...enemies);
   if (Array.isArray(hazards)) dangers.push(...hazards);
 
   // Ob prvem prekrivanju z nevarnostjo zmanjšaj HP in nastavi hurtTimer

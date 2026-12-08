@@ -8,6 +8,9 @@ export const BULLET_SIZE = 15; // velikost kvadratnega izstrelka (širina in vi�
 export const PLAYER_MAX_HP = 3; // začetno in največje zdravje igralca
 export const HURT_COOLDOWN = 0.8; // čas nedotakljivosti po prejeti škodi (v sekundah)
 export const CONTACT_DAMAGE = 1; // količina HP, ki jo igralec izgubi ob stiku z nevarnostjo
+export const POINTS_PER_KILL = 100; // število točk ob uničenju sovražnika
+export const ENEMY_SIZE = 32; // velikost sovražnika v pikslih (širina in višina)
+export const ENEMY_BASE_COUNT = 2; // osnovno število sovražnikov pred prištevanjem številke vala
 
 export const walls = [
   { x: 200, y: 130, w: 120, h: 48 },

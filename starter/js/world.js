@@ -9,6 +9,8 @@ export const world = {
   W: canvas.width,
   H: canvas.height,
   state: "PLAYING",
+  score: 0, // skupno število točk igralca
+  wave: 1, // trenutni val sovražnikov (začne pri 1)
   player: {
     x: canvas.width / 2 - 16,
     y: canvas.height / 2 - 16,
@@ -20,13 +22,8 @@ export const world = {
     hurtTimer: 0, // preostali čas zaščite/cooldowna po zadetku
     color: "#d4f63b",
   },
-  enemy: {
-    x: 120,
-    y: 120,
-    w: 32,
-    h: 32,
-    color: "#b90000",
-  },
+  // Seznam aktivnih sovražnikov na platnu (napolni ga spawnWave)
+  enemies: [],
   bullets: [], // aktivni projektili na platnu
   shotTimer: 0, // čas do naslednjega dovoljenega strela (cooldown)
   mouse: {

@@ -3,7 +3,7 @@ import { aabbOverlap } from "./collision.js";
 import { world } from "./world.js";
 
 export function draw() {
-  const { ctx, W, H, player, enemy, bullets, keys, state } = world;
+  const { ctx, W, H, player, enemies, bullets, keys, state, score, wave } = world;
 
   // Počisti platno (temno ozadje — dopolnjuje CSS)
   ctx.fillStyle = "#1a1d23";
@@ -14,12 +14,15 @@ export function draw() {
     ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
   }
 
-  // Opcijsko (Korak 4): sovražnik spremeni barvo, če ga zadene kateri od izstrelkov
-  const bulletHitEnemy = bullets.some((b) => aabbOverlap(b, enemy));
-  ctx.fillStyle = bulletHitEnemy ? "#facc15" : enemy.color;
-  ctx.fillRect(enemy.x, enemy.y, enemy.w, enemy.h);
+  // Izris vseh sovražnikov iz seznama enemies
+  for (const enemy of enemies) {
+    // Opcijsko (Korak 4): sovražnik spremeni barvo, če ga zadene kateri od izstrelkov
+    const bulletHitEnemy = bullets.some((b) => aabbOverlap(b, enemy));
+    ctx.fillStyle = bulletHitEnemy ? "#facc15" : enemy.color;
+    ctx.fillRect(enemy.x, enemy.y, enemy.w, enemy.h);
+  }
 
-  const touchingEnemy = aabbOverlap(player, enemy);
+  const touchingEnemy = enemies.some((enemy) => aabbOverlap(player, enemy));
 
   // Igralec: dokler je hurtTimer > 0, uporabi ločeno barvo odziva na poškodbo
   if (player.hurtTimer > 0) {
@@ -51,19 +54,35 @@ export function draw() {
   ctx.fillText(label, 12, 22);
   ctx.fillText(state, 12, 38);
 
-  // Palica HP med igranjem (PLAYING)
+  // HUD med igranjem (PLAYING): palica HP + točke in val na temnem pravokotniku
   if (state === "PLAYING") {
-    const barX = W - 152;
-    const barY = 14;
-    const barW = 140;
+    const hudX = W - 176;
+    const hudY = 10;
+    const hudW = 164;
+    const hudH = 66;
+
+    // Temen pravokotnik za boljšo berljivost HUD-a
+    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+    ctx.fillRect(hudX, hudY, hudW, hudH);
+
+    const barX = hudX + 12;
+    const barY = hudY + 10;
+    const barW = hudW - 24;
     const barH = 14;
     const hpRatio = Math.max(0, Math.min(1, player.hp / player.maxHp));
 
+    // Ozadje palice HP in zelena palica, ki takoj sledi player.hp
     ctx.fillStyle = "#111827";
     ctx.fillRect(barX, barY, barW, barH);
 
     ctx.fillStyle = "#22c55e";
     ctx.fillRect(barX, barY, barW * hpRatio, barH);
+
+    // Izpis točk (score) in trenutnega vala (wave) v HUD-u
+    ctx.font = "13px monospace";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(`SCORE: ${score}`, barX, barY + barH + 17);
+    ctx.fillText(`VAL: ${wave}`, barX, barY + barH + 34);
   }
 
   if (state === "PAUSED") {
@@ -72,7 +91,7 @@ export function draw() {
     ctx.fillText("PAVZA", 12, 72);
   }
 
-  // Temnejši overlay in obvestilo ob koncu igre (GAME_OVER)
+  // Temnejši overlay, končne točke in obvestilo ob koncu igre (GAME_OVER)
   if (state === "GAME_OVER") {
     ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
     ctx.fillRect(0, 0, W, H);
@@ -80,11 +99,16 @@ export function draw() {
     ctx.textAlign = "center";
     ctx.font = "36px monospace";
     ctx.fillStyle = "#ef4444";
-    ctx.fillText("GAME OVER", W / 2, H / 2 - 12);
+    ctx.fillText("GAME OVER", W / 2, H / 2 - 22);
+
+    // Prikaz končnih točk ob koncu igre
+    ctx.font = "20px monospace";
+    ctx.fillStyle = "#fde047";
+    ctx.fillText(`KONČNE TOČKE: ${score}`, W / 2, H / 2 + 12);
 
     ctx.font = "16px monospace";
     ctx.fillStyle = "#ffffff";
-    ctx.fillText("Pritisni R za ponovni zagon", W / 2, H / 2 + 22);
+    ctx.fillText("Pritisni R za ponovni zagon", W / 2, H / 2 + 42);
     ctx.textAlign = "start";
   }
 }

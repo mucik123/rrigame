@@ -1,4 +1,4 @@
-import { BULLET_COOLDOWN, BULLET_SIZE, BULLET_SPEED, walls } from "./config.js";
+import { BULLET_COOLDOWN, BULLET_SIZE, BULLET_SPEED, POINTS_PER_KILL, walls } from "./config.js";
 import { aabbOverlap } from "./collision.js";
 import { world } from "./world.js";
 
@@ -35,9 +35,9 @@ export function shoot() {
   world.shotTimer = BULLET_COOLDOWN;
 }
 
-// Premakne vse izstrelke in odstrani tiste, ki gredo izven platna ali v oviro
+// Premakne vse izstrelke in odstrani tiste, ki gredo izven platna, v oviro ali zadenejo sovražnika
 export function updateBullets(dt) {
-  const { bullets, W, H } = world;
+  const { bullets, enemies, W, H } = world;
 
   // Zanka gre od konca proti začetku, da splice ne preskoči naslednjega elementa
   for (let i = bullets.length - 1; i >= 0; i--) {
@@ -51,7 +51,24 @@ export function updateBullets(dt) {
     // Opcijsko (Korak 4): izstrelek izgine ob trku z oviro
     const hitWall = walls.some((wall) => aabbOverlap(b, wall));
 
-    if (outOfBounds || hitWall) {
+    // Preveri trk izstrelka s katerimkoli aktivnim sovražnikom
+    let hitEnemy = false;
+    for (let j = enemies.length - 1; j >= 0; j--) {
+      const enemy = enemies[j];
+      if (aabbOverlap(b, enemy)) {
+        hitEnemy = true;
+        enemy.hp -= 1; // zmanjšaj zdravje zadetega sovražnika
+
+        // Če sovražnik nima več HP, ga odstrani in prištej točke
+        if (enemy.hp <= 0) {
+          enemies.splice(j, 1);
+          world.score += POINTS_PER_KILL;
+        }
+        break;
+      }
+    }
+
+    if (outOfBounds || hitWall || hitEnemy) {
       bullets.splice(i, 1);
     }
   }

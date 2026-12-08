@@ -1,13 +1,16 @@
 import "./input.js";
 import { world } from "./world.js";
 import { updatePlayer } from "./player.js";
-import { updateEnemies } from "./enemies.js";
+import { spawnWave, updateEnemies } from "./enemies.js";
 import { shoot, updateBullets } from "./bullets.js";
 import { draw } from "./render.js";
 
 let lastTime = 0;
 
-// Ponastavi stanje igre, igralca in izstrelke na začetne vrednosti
+// Ob zagonu igre takoj ustvari prvi val sovražnikov
+spawnWave(1);
+
+// Ponastavi stanje igre, igralca, sovražnike in izstrelke na začetne vrednosti
 export function resetGame() {
   const { player, W, H, bullets } = world;
 
@@ -15,6 +18,10 @@ export function resetGame() {
   player.y = H / 2 - player.h / 2;
   player.hp = player.maxHp;
   player.hurtTimer = 0;
+
+  // Ponastavi rezultat, val in sovražnike za 1. val
+  world.score = 0;
+  spawnWave(1);
 
   // Počisti vse aktivne izstrelke in ponastavi časovnike
   bullets.length = 0;
@@ -47,6 +54,11 @@ function update(dt) {
   }
 
   updateBullets(dt);
+
+  // Pravilo novega vala: ko je enemies.length === 0, pokliči spawnWave(wave + 1)
+  if (world.enemies.length === 0) {
+    spawnWave(world.wave + 1);
+  }
 }
 
 /**
