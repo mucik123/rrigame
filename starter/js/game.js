@@ -1,12 +1,19 @@
 import "./input.js";
+import { world } from "./world.js";
 import { updatePlayer } from "./player.js";
 import { draw } from "./render.js";
 
 let lastTime = 0;
 
+function update(dt) {
+  if (world.state !== "PLAYING") return;
+
+  updatePlayer(dt);
+}
+
 /**
- * Glavna zanka: requestAnimationFrame kliče to funkcijo vsak frejm.
- * @param {number} timestamp — čas iz rAF (ms)
+- Glavna zanka: requestAnimationFrame kliče to funkcijo vsak frejm.
+- @param {number} timestamp — čas iz rAF (ms)
  */
 function loop(timestamp) {
   if (!lastTime) lastTime = timestamp;
@@ -15,7 +22,7 @@ function loop(timestamp) {
   lastTime = timestamp;
   if (dt > 0.05) dt = 0.05;
 
-  updatePlayer(dt);
+  update(dt);
   draw();
 
   requestAnimationFrame(loop);

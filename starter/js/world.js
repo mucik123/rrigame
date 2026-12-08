@@ -8,6 +8,7 @@ export const world = {
   ctx,
   W: canvas.width,
   H: canvas.height,
+  state: "PLAYING",
   player: {
     x: canvas.width / 2 - 16,
     y: canvas.height / 2 - 16,
@@ -15,6 +16,13 @@ export const world = {
     h: 32,
     speed: PLAYER_SPEED,
     color: "#d4f63b",
+  },
+  enemy: {
+    x: 120,
+    y: 120,
+    w: 32,
+    h: 32,
+    color: "#b90000",
   },
   keys: {
     w: false,

@@ -1,10 +1,11 @@
-import { SPRINT_MULTIPLIER } from "./config.js";
+import { SPRINT_MULTIPLIER, walls } from "./config.js";
+import { moveWithWalls } from "./collision.js";
 import { world } from "./world.js";
 
 /**
- * Premakne igralca glede na WASD / puščice, opcijsko sprinta s Shift
- * in omeji položaj na rob platna.
- * @param {number} dt — čas od zadnjega frejma v sekundah
+- Premakne igralca glede na WASD / puščice, opcijsko sprinta s Shift
+- in omeji položaj na rob platna.
+- @param {number} dt — čas od zadnjega frejma v sekundah
  */
 export function updatePlayer(dt) {
   const { player, keys, W, H } = world;
@@ -27,8 +28,10 @@ export function updatePlayer(dt) {
   const speedMultiplier = keys.shift ? SPRINT_MULTIPLIER : 1;
   const currentSpeed = player.speed * speedMultiplier;
 
-  player.x += dx * currentSpeed * dt;
-  player.y += dy * currentSpeed * dt;
+  const moveX = dx * currentSpeed * dt;
+  const moveY = dy * currentSpeed * dt;
+
+  moveWithWalls(player, moveX, moveY, walls);
 
   // Omejitev na platno (clamp)
   player.x = Math.max(0, Math.min(W - player.w, player.x));

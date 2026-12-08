@@ -11,6 +11,15 @@ function mapKey(e) {
 
 window.addEventListener("keydown", (e) => {
   const k = mapKey(e);
+  if (k === "p" && !e.repeat) {
+    if (world.state === "PLAYING") {
+      world.state = "PAUSED";
+    } else if (world.state === "PAUSED") {
+      world.state = "PLAYING";
+    }
+    return;
+  }
+
   if (k in world.keys) {
     world.keys[k] = true;
     if (k === "shift" || e.key.startsWith("Arrow") || "wasd".includes(k)) {
