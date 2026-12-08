@@ -21,8 +21,12 @@ export function draw() {
 
   const touchingEnemy = aabbOverlap(player, enemy);
 
-  // Igralec
-  ctx.fillStyle = touchingEnemy ? "#fb923c" : player.color;
+  // Igralec: dokler je hurtTimer > 0, uporabi ločeno barvo odziva na poškodbo
+  if (player.hurtTimer > 0) {
+    ctx.fillStyle = "#f43f5e";
+  } else {
+    ctx.fillStyle = touchingEnemy ? "#fb923c" : player.color;
+  }
   ctx.fillRect(player.x, player.y, player.w, player.h);
 
   // Izris vseh aktivnih izstrelkov kot pravokotnikov/kvadratkov
@@ -47,9 +51,40 @@ export function draw() {
   ctx.fillText(label, 12, 22);
   ctx.fillText(state, 12, 38);
 
+  // Palica HP med igranjem (PLAYING)
+  if (state === "PLAYING") {
+    const barX = W - 152;
+    const barY = 14;
+    const barW = 140;
+    const barH = 14;
+    const hpRatio = Math.max(0, Math.min(1, player.hp / player.maxHp));
+
+    ctx.fillStyle = "#111827";
+    ctx.fillRect(barX, barY, barW, barH);
+
+    ctx.fillStyle = "#22c55e";
+    ctx.fillRect(barX, barY, barW * hpRatio, barH);
+  }
+
   if (state === "PAUSED") {
     ctx.font = "24px monospace";
     ctx.fillStyle = "#ffffff";
     ctx.fillText("PAVZA", 12, 72);
+  }
+
+  // Temnejši overlay in obvestilo ob koncu igre (GAME_OVER)
+  if (state === "GAME_OVER") {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.textAlign = "center";
+    ctx.font = "36px monospace";
+    ctx.fillStyle = "#ef4444";
+    ctx.fillText("GAME OVER", W / 2, H / 2 - 12);
+
+    ctx.font = "16px monospace";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText("Pritisni R za ponovni zagon", W / 2, H / 2 + 22);
+    ctx.textAlign = "start";
   }
 }

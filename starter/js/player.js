@@ -10,6 +10,11 @@ import { world } from "./world.js";
 export function updatePlayer(dt) {
   const { player, keys, W, H } = world;
 
+  // Vsak frejm v PLAYING odštej čas nedotakljivosti (hurtTimer)
+  if (player.hurtTimer > 0) {
+    player.hurtTimer = Math.max(0, player.hurtTimer - dt);
+  }
+
   let dx = 0;
   let dy = 0;
 

@@ -1,4 +1,5 @@
 import { world } from "./world.js";
+import { resetGame } from "./game.js";
 
 function mapKey(e) {
   if (e.key === "ArrowUp") return "w";
@@ -21,6 +22,13 @@ function mouseOnCanvas(e) {
 
 window.addEventListener("keydown", (e) => {
   const k = mapKey(e);
+
+  // Ponovni zagon igre s tipko r / R (brez ponavljanja ob držanju tipke)
+  if (k === "r" && !e.repeat) {
+    resetGame();
+    return;
+  }
+
   if (k === "p" && !e.repeat) {
     if (world.state === "PLAYING") {
       world.state = "PAUSED";

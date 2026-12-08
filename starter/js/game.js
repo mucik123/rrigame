@@ -1,15 +1,40 @@
 import "./input.js";
 import { world } from "./world.js";
 import { updatePlayer } from "./player.js";
+import { updateEnemies } from "./enemies.js";
 import { shoot, updateBullets } from "./bullets.js";
 import { draw } from "./render.js";
 
 let lastTime = 0;
 
+// Ponastavi stanje igre, igralca in izstrelke na začetne vrednosti
+export function resetGame() {
+  const { player, W, H, bullets } = world;
+
+  player.x = W / 2 - player.w / 2;
+  player.y = H / 2 - player.h / 2;
+  player.hp = player.maxHp;
+  player.hurtTimer = 0;
+
+  // Počisti vse aktivne izstrelke in ponastavi časovnike
+  bullets.length = 0;
+  world.shotTimer = 0;
+  world.state = "PLAYING";
+}
+
 function update(dt) {
   if (world.state !== "PLAYING") return;
 
   updatePlayer(dt);
+
+  // Preveri trke z nevarnostmi in uporabi hurtTimer cooldown
+  updateEnemies();
+
+  // Če je zdravje padlo na 0 ali manj, preklopi v GAME_OVER
+  if (world.player.hp <= 0) {
+    world.state = "GAME_OVER";
+    return;
+  }
 
   // Odštevanje cooldowna pred naslednjim strelom
   if (world.shotTimer > 0) {

@@ -1,4 +1,4 @@
-import { PLAYER_SPEED } from "./config.js";
+import { PLAYER_MAX_HP, PLAYER_SPEED } from "./config.js";
 
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
@@ -15,6 +15,9 @@ export const world = {
     w: 32,
     h: 32,
     speed: PLAYER_SPEED,
+    hp: PLAYER_MAX_HP, // trenutno zdravje igralca
+    maxHp: PLAYER_MAX_HP, // največje zdravje igralca
+    hurtTimer: 0, // preostali čas zaščite/cooldowna po zadetku
     color: "#d4f63b",
   },
   enemy: {
