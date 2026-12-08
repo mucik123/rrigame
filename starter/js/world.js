@@ -24,6 +24,13 @@ export const world = {
     h: 32,
     color: "#b90000",
   },
+  bullets: [], // aktivni projektili na platnu
+  shotTimer: 0, // čas do naslednjega dovoljenega strela (cooldown)
+  mouse: {
+    x: 0,
+    y: 0,
+    down: false, // ali je levi gumb miške pritisnjen
+  },
   keys: {
     w: false,
     a: false,

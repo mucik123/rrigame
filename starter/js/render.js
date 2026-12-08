@@ -3,7 +3,7 @@ import { aabbOverlap } from "./collision.js";
 import { world } from "./world.js";
 
 export function draw() {
-  const { ctx, W, H, player, enemy, keys, state } = world;
+  const { ctx, W, H, player, enemy, bullets, keys, state } = world;
 
   // Počisti platno (temno ozadje — dopolnjuje CSS)
   ctx.fillStyle = "#1a1d23";
@@ -14,7 +14,9 @@ export function draw() {
     ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
   }
 
-  ctx.fillStyle = enemy.color;
+  // Opcijsko (Korak 4): sovražnik spremeni barvo, če ga zadene kateri od izstrelkov
+  const bulletHitEnemy = bullets.some((b) => aabbOverlap(b, enemy));
+  ctx.fillStyle = bulletHitEnemy ? "#facc15" : enemy.color;
   ctx.fillRect(enemy.x, enemy.y, enemy.w, enemy.h);
 
   const touchingEnemy = aabbOverlap(player, enemy);
@@ -22,6 +24,12 @@ export function draw() {
   // Igralec
   ctx.fillStyle = touchingEnemy ? "#fb923c" : player.color;
   ctx.fillRect(player.x, player.y, player.w, player.h);
+
+  // Izris vseh aktivnih izstrelkov kot pravokotnikov/kvadratkov
+  ctx.fillStyle = "#fde047";
+  for (const b of bullets) {
+    ctx.fillRect(b.x, b.y, b.w, b.h);
+  }
 
   // Majhen "obraz" / smer — samo vizualni hint (opcijsko)
   ctx.fillStyle = "#93c5fd";

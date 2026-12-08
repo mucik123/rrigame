@@ -9,6 +9,16 @@ function mapKey(e) {
   return e.key.toLowerCase();
 }
 
+// Pretvori koordinate miške iz okna brskalnika v koordinate platna (canvas)
+function mouseOnCanvas(e) {
+  const rect = world.canvas.getBoundingClientRect();
+  const scaleX = world.canvas.width / rect.width;
+  const scaleY = world.canvas.height / rect.height;
+
+  world.mouse.x = (e.clientX - rect.left) * scaleX;
+  world.mouse.y = (e.clientY - rect.top) * scaleY;
+}
+
 window.addEventListener("keydown", (e) => {
   const k = mapKey(e);
   if (k === "p" && !e.repeat) {
@@ -32,5 +42,25 @@ window.addEventListener("keyup", (e) => {
   const k = mapKey(e);
   if (k in world.keys) {
     world.keys[k] = false;
+  }
+});
+
+// Posodobi položaj miške ob premiku po platnu
+world.canvas.addEventListener("mousemove", (e) => {
+  mouseOnCanvas(e);
+});
+
+// Zaznaj pritisk levega gumba miške na platnu
+world.canvas.addEventListener("mousedown", (e) => {
+  if (e.button === 0) {
+    mouseOnCanvas(e);
+    world.mouse.down = true;
+  }
+});
+
+// Sprosti gumb miške kjerkoli v oknu
+window.addEventListener("mouseup", (e) => {
+  if (e.button === 0) {
+    world.mouse.down = false;
   }
 });

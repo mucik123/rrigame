@@ -1,6 +1,10 @@
 export const PLAYER_SPEED = 320; // piksli na sekundo (delta-time)
 export const SPRINT_MULTIPLIER = 1.6; // množitelj hitrosti ob sprintu
 
+export const BULLET_SPEED = 400; // hitrost izstrelka v pikslih na sekundo
+export const BULLET_COOLDOWN = 0.40; // najkrajši čas med streli v sekundah
+export const BULLET_SIZE = 15; // velikost kvadratnega izstrelka (širina in višina v px)
+
 export const walls = [
   { x: 200, y: 130, w: 120, h: 48 },
 ];
