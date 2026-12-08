@@ -8,9 +8,25 @@ export const BULLET_SIZE = 15; // velikost kvadratnega izstrelka (širina in vi�
 export const PLAYER_MAX_HP = 3; // začetno in največje zdravje igralca
 export const HURT_COOLDOWN = 0.8; // čas nedotakljivosti po prejeti škodi (v sekundah)
 export const CONTACT_DAMAGE = 1; // količina HP, ki jo igralec izgubi ob stiku z nevarnostjo
-export const POINTS_PER_KILL = 100; // število točk ob uničenju sovražnika
+export const POINTS_PER_KILL = 100; // osnovno število točk ob uničenju sovražnika (rezerva)
 export const ENEMY_SIZE = 32; // velikost sovražnika v pikslih (širina in višina)
 export const ENEMY_BASE_COUNT = 2; // osnovno število sovražnikov pred prištevanjem številke vala
+
+// Tipa sovražnikov: walker (trpežnejši, počasnejši) in runner (hitrejši, 1 HP)
+export const KINDS = {
+  walker: {
+    speed: 95, // hitrost sledenja v px/s
+    hp: 2, // začetno zdravje (maxHp > 1 -> dobi majhno HP palico)
+    color: "#b90000", // temnejša rdeča za lažje vizualno ločevanje
+    points: 150, // točke ob uničenju walkerja
+  },
+  runner: {
+    speed: 175, // hitrejši premik proti igralcu v px/s
+    hp: 1, // 1 HP (brez HP palice nad glavo)
+    color: "#f97316", // oranžna barva za hiter odziv/ločitev od walkerja
+    points: 100, // točke ob uničenju runnerja
+  },
+};
 
 export const walls = [
   { x: 200, y: 130, w: 120, h: 48 },

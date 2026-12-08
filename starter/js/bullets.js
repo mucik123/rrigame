@@ -59,10 +59,10 @@ export function updateBullets(dt) {
         hitEnemy = true;
         enemy.hp -= 1; // zmanjšaj zdravje zadetega sovražnika
 
-        // Če sovražnik nima več HP, ga odstrani in prištej točke
+        // Če sovražnik nima več HP, ga odstrani in prištej njegove točke
         if (enemy.hp <= 0) {
           enemies.splice(j, 1);
-          world.score += POINTS_PER_KILL;
+          world.score += enemy.points ?? POINTS_PER_KILL;
         }
         break;
       }

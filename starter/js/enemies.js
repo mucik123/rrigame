@@ -1,5 +1,5 @@
-import { CONTACT_DAMAGE, ENEMY_BASE_COUNT, ENEMY_SIZE, HURT_COOLDOWN, walls } from "./config.js";
-import { aabbOverlap } from "./collision.js";
+import { CONTACT_DAMAGE, ENEMY_BASE_COUNT, ENEMY_SIZE, HURT_COOLDOWN, KINDS, walls } from "./config.js";
+import { aabbOverlap, moveWithWalls } from "./collision.js";
 import { world } from "./world.js";
 
 // Poišče veljavno pozicijo na robu platna, ki se ne prekriva z igralcem ali zidovi
@@ -46,7 +46,7 @@ function findEdgeSpawnPosition(w, h) {
   return { x: 0, y: 0 };
 }
 
-// Nastavi številko vala n in napolni world.enemies (npr. 2 + n sovražnikov na robu)
+// Nastavi številko vala n in napolni world.enemies (val 1: walkerji, val 2+: walker + runner)
 export function spawnWave(n) {
   const { enemies } = world;
   world.wave = n;
@@ -54,15 +54,48 @@ export function spawnWave(n) {
 
   const count = ENEMY_BASE_COUNT + n;
   for (let i = 0; i < count; i++) {
+    // Od 2. vala naprej vsak drugi sovražnik (ali vsak po prvem) je runner, v 1. valu samo walker
+    const kindKey = n >= 2 && i % 2 === 1 ? "runner" : "walker";
+    const spec = KINDS[kindKey];
     const pos = findEdgeSpawnPosition(ENEMY_SIZE, ENEMY_SIZE);
+
     enemies.push({
       x: pos.x,
       y: pos.y,
       w: ENEMY_SIZE,
       h: ENEMY_SIZE,
-      hp: 1, // zdravje sovražnika v valu
-      color: "#b90000",
+      kind: kindKey, // tip sovražnika se ne spreminja med igro
+      speed: spec.speed,
+      hp: spec.hp,
+      maxHp: spec.hp, // shranimo maxHp za izris HP palice, ko je maxHp > 1
+      color: spec.color,
+      points: spec.points,
     });
+  }
+}
+
+// Premakne posameznega sovražnika e proti središču igralca (seek) in upošteva zidove
+export function updateEnemy(e, dt) {
+  const { player } = world;
+
+  // Vektor od središča sovražnika do središča igralca
+  const enemyCenterX = e.x + e.w / 2;
+  const enemyCenterY = e.y + e.h / 2;
+  const playerCenterX = player.x + player.w / 2;
+  const playerCenterY = player.y + player.h / 2;
+
+  const dx = playerCenterX - enemyCenterX;
+  const dy = playerCenterY - enemyCenterY;
+  const dist = Math.hypot(dx, dy);
+
+  // Če je razdalja nenavadno majhna (0), ne deli z ničlo
+  if (dist > 0) {
+    const step = e.speed * dt;
+    const moveX = (dx / dist) * step;
+    const moveY = (dy / dist) * step;
+
+    // Premik gre skozi moveWithWalls (brez pathfindinga — ob zidu se ustavi)
+    moveWithWalls(e, moveX, moveY, walls);
   }
 }
 

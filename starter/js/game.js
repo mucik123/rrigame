@@ -1,7 +1,7 @@
 import "./input.js";
 import { world } from "./world.js";
 import { updatePlayer } from "./player.js";
-import { spawnWave, updateEnemies } from "./enemies.js";
+import { spawnWave, updateEnemies, updateEnemy } from "./enemies.js";
 import { shoot, updateBullets } from "./bullets.js";
 import { draw } from "./render.js";
 
@@ -33,6 +33,11 @@ function update(dt) {
   if (world.state !== "PLAYING") return;
 
   updatePlayer(dt);
+
+  // Premakni vsakega sovražnika proti igralcu (seek) med stanjem PLAYING
+  for (const enemy of world.enemies) {
+    updateEnemy(enemy, dt);
+  }
 
   // Preveri trke z nevarnostmi in uporabi hurtTimer cooldown
   updateEnemies();

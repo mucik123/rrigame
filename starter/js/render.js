@@ -20,6 +20,21 @@ export function draw() {
     const bulletHitEnemy = bullets.some((b) => aabbOverlap(b, enemy));
     ctx.fillStyle = bulletHitEnemy ? "#facc15" : enemy.color;
     ctx.fillRect(enemy.x, enemy.y, enemy.w, enemy.h);
+
+    // Kratka HP palica nad sovražnikom samo, če ima maxHp > 1
+    if (enemy.maxHp > 1) {
+      const miniW = enemy.w;
+      const miniH = 5;
+      const miniX = enemy.x;
+      const miniY = enemy.y - 8;
+      const ratio = Math.max(0, Math.min(1, enemy.hp / enemy.maxHp));
+
+      ctx.fillStyle = "#111827";
+      ctx.fillRect(miniX, miniY, miniW, miniH);
+
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(miniX, miniY, miniW * ratio, miniH);
+    }
   }
 
   const touchingEnemy = enemies.some((enemy) => aabbOverlap(player, enemy));

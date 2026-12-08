@@ -24,8 +24,8 @@ Projektna faza: **lastna igra** — posodobi ta GDD (ali naredi novega), da se u
 ## 3. Fantazija / tema
 
 - Svet in ton (npr. mesto ponoči, podzemlje …):
-- Referenčne igre (2–3):
-- Zakaj Canvas / ta sklop mehanik ustreza temi:
+- Referenčne igre (2–3): Vampire Survivors, Crimsonland, klasične top-down arena survival / twin-stick igre.
+- Zakaj Canvas / ta sklop mehanik ustreza temi: HTML5 Canvas omogoča takojšen izris entitet, preproste in predvidljive AABB trke
 
 ## 4. Jedrne mehanike
 
@@ -41,38 +41,42 @@ Za vsako mehaniko: **vhod → pravilo → feedback**.
 
 ## 5. Igralec
 
-- Velikost / hitrost (začetne vrednosti):
-- Zdravje:
-- Orožje / cooldown:
-- Omejitve:
+- Velikost / hitrost (začetne vrednosti): 32 × 32 px (w: 32, h: 32) začetna hitrost 320 px/s (PLAYER_SPEED), s sprintom (Shift) množitelj 1.6 (SPRINT_MULTIPLIER) -> 512 px/s.
+- Zdravje: PLAYER_MAX_HP = 3
+- Orožje / cooldown: BULLET_SIZE = 15, BULLET_SPEED = 400, BULLET_COOLDOWN = 0.40
+- Omejitve: premik omejen z mejami platna in zidovi (moveWithWalls); ob hurtTimer > 0 ne prejema nove kontaktne škode; brez streljanja v stanjih PAUSED in GAME_OVER.
 
 ## 6. Sovražniki / ovire
 
 | Tip | Vedenje | HP | Hitrost | Nagrada (score) |
 |-----|---------|----|--------|-----------------|
-| walker | sledi | | | |
-| runner | sledi hitro | | | |
-| *(opcijsko)* | | | | |
-
-Za **Dungeon Escape**: namesto valov opiši sobe, ključe, izhod.
+| walker | sledi |2|95|150|
+| runner | sledi hitro |1|175|100|
+| zidovi | stojijo na mestu |neuničljivi|/|/|
 
 ## 7. Napredek in težavnost
 
-- Score:
-- Valovi / sobe:
-- Kako se otežuje:
+- Score: ob uničenju sovražnika se odstrani iz world.enemies in prišteje enemy.points.
+- Valovi / sobe: igra se začne pri valu 1. Ko so vsi sovražniki uničeni (world.enemies.length === 0), se samodejno sproži spawnWave(world.wave + 1). Sovražniki se postavijo ob rob platna (findEdgeSpawnPosition), kjer se ne prekrivajo z igralcem ali zidovi.
+- Kako se otežuje: število sovražnikov raste z vsakim valom, od 2. vala naprej pa se vključijo še hitri runner sovražniki poleg walkerjev.
 - Lose condition: ko ti zmanjka življenj (sovražnik se te 3x dotakne)
 
 ## 8. Stanja igre
 
 - `MENU` → `PLAYING` → `GAME_OVER` (in morebiti `PAUSE`):
-- Kaj vidi igralec v vsakem stanju:
+- Kaj vidi igralec v vsakem stanju: 
+    PLAYING: aktivno dogajanje na platnu (igralec, sovražniki, mini HP palice za maxHp > 1, zidovi, izstrelki), debug izpis koordinat/stanja v levem zgornjem kotu ter HUD 
+        v desnem zgornjem kotu (palica HP, SCORE in VAL).
+
+    PAUSED: zamrznjeno dogajanje v ozadju z napisom PAVZA (posodabljanje sveta v update(dt) je ustavljeno, dokler se ponovno ne pritisne P).
+
+    GAME_OVER: temnejši prosojen overlay (rgba(0, 0, 0, 0.65)), osredinjen napis GAME OVER, prikaz končnih točk (KONČNE TOČKE: ...) in poziv Pritisni R za ponovni zagon.
 
 ## 9. UI / HUD
 
-- Med igro (HP, score, val …):
-- Meni / game over:
-- Dostopnost (kontrast, velikost besedila):
+- Med igro (HP, score, val …): v stanju PLAYING je v zgornjem desnem kotu na temnem ozadju izrisan HP , pod njim pa še SCORE in VAL. Nad sovražniki je majhen HP bar.
+- Meni / game over: ob stanju GAME_OVER temen overlay z velikim rdečim napisom GAME OVER, rumenim izpisom končnih točk in navodilom za ponovni zagon s tipko R; ob PAUSED napis PAVZA.
+- Dostopnost (kontrast, velikost besedila): svetli napisi in HP bar na temnem ozadju zagotavljajo dober kontrast, razločno ločevanje tipov sovražnikov pa pomaga hitri orientaciji med igro.
 
 ## 10. Asseti
 
