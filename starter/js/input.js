@@ -41,7 +41,7 @@ window.addEventListener("keydown", (e) => {
   if (k in world.keys) {
     world.keys[k] = true;
     if (k === "shift" || e.key.startsWith("Arrow") || "wasd".includes(k)) {
-      e.preventDefault();
+      e.preventDefault(); 
     }
   }
 });

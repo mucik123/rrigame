@@ -8,7 +8,7 @@ export function aabbOverlap(a, b) {
   );
 }
 
-// Premakne entiteto po oseh x in y ter ob trku vrne ustrezno os na prejšnjo vrednost
+// Premakne entiteto po oseh x in y ter ob trku v zid vrne ustrezno os na prejšnjo vrednost
 export function moveWithWalls(entity, moveX, moveY, walls) {
   const prevX = entity.x; // shrani prejšnjo x koordinato
   const prevY = entity.y; // shrani prejšnjo y koordinato

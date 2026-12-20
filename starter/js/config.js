@@ -30,4 +30,6 @@ export const KINDS = {
 
 export const walls = [
   { x: 200, y: 130, w: 120, h: 48 },
+  { x: 500, y: 210, w: 120, h: 48 },
+  { x: 150, y: 200, w: 48, h: 120 }
 ];
