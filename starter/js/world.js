@@ -1,4 +1,4 @@
-import { PLAYER_MAX_HP, PLAYER_SPEED } from "./config.js";
+import { HEAL_INTERVAL, PLAYER_MAX_HP, PLAYER_SPEED } from "./config.js";
 
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
@@ -26,6 +26,8 @@ export const world = {
   enemies: [],
   bullets: [], // aktivni projektili na platnu
   shotTimer: 0, // čas do naslednjega dovoljenega strela (cooldown)
+  heals: [], // healingi, ki ležijo na tleh
+  healTimer: HEAL_INTERVAL, // odštevanje do naslednjega healinga
   mouse: {
     x: 0,
     y: 0,

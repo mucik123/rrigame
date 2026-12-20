@@ -14,6 +14,16 @@ export function draw() {
     ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
   }
 
+  // Izris healingov na tleh: zelen kvadrat z belim križcem
+  for (const heal of world.heals) {
+    ctx.fillStyle = "#16a34a";
+    ctx.fillRect(heal.x, heal.y, heal.w, heal.h);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(heal.x + heal.w / 2 - 2, heal.y + 4, 4, heal.h - 8); // navpična črta križca
+    ctx.fillRect(heal.x + 4, heal.y + heal.h / 2 - 2, heal.w - 8, 4); // vodoravna črta križca
+  }
+
   // Izris vseh sovražnikov iz seznama enemies
   for (const enemy of enemies) {
     // Opcijsko (Korak 4): sovražnik spremeni barvo, če ga zadene kateri od izstrelkov

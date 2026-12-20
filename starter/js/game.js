@@ -3,6 +3,8 @@ import { world } from "./world.js";
 import { updatePlayer } from "./player.js";
 import { spawnWave, updateEnemies, updateEnemy } from "./enemies.js";
 import { shoot, updateBullets } from "./bullets.js";
+import { updateHeals } from "./heals.js";
+import { HEAL_INTERVAL } from "./config.js";
 import { draw } from "./render.js";
 
 let lastTime = 0;
@@ -26,6 +28,11 @@ export function resetGame() {
   // Počisti vse aktivne izstrelke in ponastavi časovnike
   bullets.length = 0;
   world.shotTimer = 0;
+
+  // Počisti healinge na tleh in ponastavi odštevanje do naslednjega
+  world.heals.length = 0;
+  world.healTimer = HEAL_INTERVAL;
+
   world.state = "PLAYING";
 }
 
@@ -33,6 +40,9 @@ function update(dt) {
   if (world.state !== "PLAYING") return;
 
   updatePlayer(dt);
+
+  // Pojavljanje in pobiranje healingov (+1 HP)
+  updateHeals(dt);
 
   // Premakni vsakega sovražnika proti igralcu (seek) med stanjem PLAYING
   for (const enemy of world.enemies) {
