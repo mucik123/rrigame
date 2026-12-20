@@ -36,7 +36,17 @@ export const KINDS = {
     color: "#f97316", // oranžna barva za hiter odziv/ločitev od walkerja
     points: 100, // točke ob uničenju runnerja
   },
+  jumper: {
+    speed: 175, // enako hiter kot runner
+    hp: 1, // 1 HP kot runner
+    color: "#f472b6", // roza trikotnik
+    points: 200, // več točk, ker je težji nasprotnik
+    canJump: true, // ko ga ustavi zid, skoči čezenj
+  },
 };
+
+export const JUMPER_FROM_WAVE = 5; // od katerega vala naprej se pojavljajo skakači (trikotniki)
+export const ENEMY_JUMP_COOLDOWN = 2; // koliko sekund mora skakač čakati med skoki
 
 export const WALL_THICKNESS = 48; // debelina zidu v px
 export const WALL_MIN_LENGTH = 80; // najkrajši zid v px

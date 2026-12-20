@@ -1,4 +1,14 @@
-import { CONTACT_DAMAGE, ENEMY_BASE_COUNT, ENEMY_SIZE, HURT_COOLDOWN, KINDS, walls } from "./config.js";
+import {
+  CONTACT_DAMAGE,
+  ENEMY_BASE_COUNT,
+  ENEMY_JUMP_COOLDOWN,
+  ENEMY_SIZE,
+  HURT_COOLDOWN,
+  JUMP_DURATION,
+  JUMPER_FROM_WAVE,
+  KINDS,
+  walls,
+} from "./config.js";
 import { aabbOverlap, moveWithWalls } from "./collision.js";
 import { world } from "./world.js";
 import { generateWalls } from "./walls.js";
@@ -58,8 +68,13 @@ export function spawnWave(n) {
 
   const count = ENEMY_BASE_COUNT + n;
   for (let i = 0; i < count; i++) {
-    // Od 2. vala naprej vsak drugi sovražnik (ali vsak po prvem) je runner, v 1. valu samo walker
-    const kindKey = n >= 2 && i % 2 === 1 ? "runner" : "walker";
+    // Izbira tipa: od 5. vala vsak tretji je skakač, od 2. vala vsak drugi runner, ostali walker
+    let kindKey = "walker";
+    if (n >= JUMPER_FROM_WAVE && i % 3 === 2) {
+      kindKey = "jumper";
+    } else if (n >= 2 && i % 2 === 1) {
+      kindKey = "runner";
+    }
     const spec = KINDS[kindKey];
     const pos = findEdgeSpawnPosition(ENEMY_SIZE, ENEMY_SIZE);
 
@@ -74,6 +89,9 @@ export function spawnWave(n) {
       maxHp: spec.hp, // shranimo maxHp za izris HP palice, ko je maxHp > 1
       color: spec.color,
       points: spec.points,
+      canJump: spec.canJump === true, // samo skakač ima to sposobnost
+      jumpTimer: 0, // > 0 pomeni, da je sovražnik v zraku
+      jumpCooldown: 0, // čas do naslednjega skoka
     });
   }
 }
@@ -92,14 +110,44 @@ export function updateEnemy(e, dt) {
   const dy = playerCenterY - enemyCenterY;
   const dist = Math.hypot(dx, dy);
 
+  // Odštevanje cooldowna za skok (samo pri skakačih)
+  if (e.jumpCooldown > 0) {
+    e.jumpCooldown = Math.max(0, e.jumpCooldown - dt);
+  }
+
   // Če je razdalja nenavadno majhna (0), ne deli z ničlo
   if (dist > 0) {
     const step = e.speed * dt;
     const moveX = (dx / dist) * step;
     const moveY = (dy / dist) * step;
 
-    // Premik gre skozi moveWithWalls (brez pathfindinga — ob zidu se ustavi)
-    moveWithWalls(e, moveX, moveY, walls);
+    if (e.jumpTimer > 0) {
+      // V zraku: skakač gre čez zidove
+      e.x += moveX;
+      e.y += moveY;
+    } else {
+      const oldX = e.x;
+      const oldY = e.y;
+
+      // Premik gre skozi moveWithWalls (brez pathfindinga — ob zidu se ustavi)
+      moveWithWalls(e, moveX, moveY, walls);
+
+      // Če ga je zid ustavil (ni prišel tja, kamor je hotel), skakač skoči
+      const blocked = e.x !== oldX + moveX || e.y !== oldY + moveY;
+      if (e.canJump && blocked && e.jumpCooldown <= 0) {
+        e.jumpTimer = JUMP_DURATION;
+        e.jumpCooldown = ENEMY_JUMP_COOLDOWN;
+      }
+    }
+  }
+
+  // Odštevanje časa skoka; če bi pristal na zidu, ostane v zraku, dokler ne pride z njega
+  if (e.jumpTimer > 0) {
+    e.jumpTimer -= dt;
+    const onWall = walls.some((wall) => aabbOverlap(e, wall));
+    if (e.jumpTimer <= 0 && onWall) {
+      e.jumpTimer = 0.01;
+    }
   }
 }
 

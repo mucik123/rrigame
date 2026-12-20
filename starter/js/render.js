@@ -40,8 +40,32 @@ export function draw() {
   for (const enemy of enemies) {
     // Opcijsko (Korak 4): sovražnik spremeni barvo, če ga zadene kateri od izstrelkov
     const bulletHitEnemy = bullets.some((b) => aabbOverlap(b, enemy));
-    ctx.fillStyle = bulletHitEnemy ? "#facc15" : enemy.color;
-    ctx.fillRect(enemy.x, enemy.y, enemy.w, enemy.h);
+    const enemyColor = bulletHitEnemy ? "#facc15" : enemy.color;
+
+    if (enemy.kind === "jumper") {
+      // Skakač je trikotnik; med skokom se dvigne in pod njim je senca
+      let lift = 0;
+      if (enemy.jumpTimer > 0) {
+        const progress = 1 - Math.max(0, enemy.jumpTimer) / JUMP_DURATION; // od 0 do 1
+        lift = Math.sin(progress * Math.PI) * JUMP_HEIGHT;
+
+        ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+        ctx.fillRect(enemy.x + 4, enemy.y + enemy.h - 6, enemy.w - 8, 6); // senca
+      }
+
+      const ey = enemy.y - lift;
+      ctx.fillStyle = enemyColor;
+      ctx.beginPath();
+      ctx.moveTo(enemy.x + enemy.w / 2, ey); // zgornji vrh
+      ctx.lineTo(enemy.x + enemy.w, ey + enemy.h); // spodaj desno
+      ctx.lineTo(enemy.x, ey + enemy.h); // spodaj levo
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      // Walker in runner sta kvadrata
+      ctx.fillStyle = enemyColor;
+      ctx.fillRect(enemy.x, enemy.y, enemy.w, enemy.h);
+    }
 
     // Kratka HP palica nad sovražnikom samo, če ima maxHp > 1
     if (enemy.maxHp > 1) {
