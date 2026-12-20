@@ -1,4 +1,4 @@
-import { walls } from "./config.js";
+import { JUMP_DURATION, JUMP_HEIGHT, walls } from "./config.js";
 import { aabbOverlap } from "./collision.js";
 import { world } from "./world.js";
 
@@ -55,7 +55,21 @@ export function draw() {
   } else {
     ctx.fillStyle = touchingEnemy ? "#fb923c" : player.color;
   }
-  ctx.fillRect(player.x, player.y, player.w, player.h);
+  // Med skokom: izračunaj višino dviga (lok gor in dol) in nariši senco na tleh
+  let lift = 0;
+  if (player.jumpTimer > 0) {
+    const progress = 1 - Math.max(0, player.jumpTimer) / JUMP_DURATION; // od 0 do 1
+    lift = Math.sin(progress * Math.PI) * JUMP_HEIGHT;
+
+    const playerColor = ctx.fillStyle; // zapomni si barvo igralca
+    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+    ctx.fillRect(player.x + 4, player.y + player.h - 6, player.w - 8, 6); // senca
+    ctx.fillStyle = playerColor;
+  }
+
+  // Igralec se nariše za "lift" px višje, ko je v zraku
+  const py = player.y - lift;
+  ctx.fillRect(player.x, py, player.w, player.h);
 
   // Izris vseh aktivnih izstrelkov kot pravokotnikov/kvadratkov
   ctx.fillStyle = "#fde047";
@@ -65,8 +79,8 @@ export function draw() {
 
   // Majhen "obraz" / smer — samo vizualni hint (opcijsko)
   ctx.fillStyle = "#93c5fd";
-  ctx.fillRect(player.x + 8, player.y + 8, 6, 6);
-  ctx.fillRect(player.x + 18, player.y + 8, 6, 6);
+  ctx.fillRect(player.x + 8, py + 8, 6, 6);
+  ctx.fillRect(player.x + 18, py + 8, 6, 6);
 
   // Majhen debug napis na platnu
   const rx = Math.round(player.x);
@@ -84,7 +98,7 @@ export function draw() {
     const hudX = W - 176;
     const hudY = 10;
     const hudW = 164;
-    const hudH = 66;
+    const hudH = 84; // višje kot prej, da gre zraven še vrstica za skok
 
     // Temen pravokotnik za boljšo berljivost HUD-a
     ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
@@ -108,6 +122,15 @@ export function draw() {
     ctx.fillStyle = "#ffffff";
     ctx.fillText(`SCORE: ${score}`, barX, barY + barH + 17);
     ctx.fillText(`VAL: ${wave}`, barX, barY + barH + 34);
+
+    // Čas do naslednjega skoka (zaokroženo navzgor na cele sekunde)
+    if (player.jumpCooldown > 0) {
+      ctx.fillStyle = "#9ca3af"; // siva, ker skok še ni na voljo
+      ctx.fillText(`SKOK: ${Math.ceil(player.jumpCooldown)} s`, barX, barY + barH + 51);
+    } else {
+      ctx.fillStyle = "#22c55e"; // zelena, ko lahko skočiš
+      ctx.fillText("SKOK: pripravljen", barX, barY + barH + 51);
+    }
   }
 
   if (state === "PAUSED") {

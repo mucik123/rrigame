@@ -1,5 +1,8 @@
 export const PLAYER_SPEED = 320; // piksli na sekundo (delta-time)
 export const SPRINT_MULTIPLIER = 1.6; // množitelj hitrosti ob sprintu
+export const JUMP_DURATION = 0.45; // koliko sekund traja skok (takrat gre igralec čez zidove)
+export const JUMP_COOLDOWN = 7; // koliko sekund moraš čakati od enega skoka do naslednjega
+export const JUMP_HEIGHT = 14; // za koliko px se igralec vizualno dvigne na vrhu skoka
 
 export const BULLET_SPEED = 400; // hitrost izstrelka v pikslih na sekundo
 export const BULLET_COOLDOWN = 0.40; // najkrajši čas med streli v sekundah

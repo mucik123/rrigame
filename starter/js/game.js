@@ -20,6 +20,8 @@ export function resetGame() {
   player.y = H / 2 - player.h / 2;
   player.hp = player.maxHp;
   player.hurtTimer = 0;
+  player.jumpTimer = 0; // igralec začne na tleh
+  player.jumpCooldown = 0;
 
   // Ponastavi rezultat, val in sovražnike za 1. val
   world.score = 0;

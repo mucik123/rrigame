@@ -20,6 +20,8 @@ export const world = {
     hp: PLAYER_MAX_HP, // trenutno zdravje igralca
     maxHp: PLAYER_MAX_HP, // največje zdravje igralca
     hurtTimer: 0, // preostali čas zaščite/cooldowna po zadetku
+    jumpTimer: 0, // preostali čas skoka (> 0 pomeni, da je igralec v zraku)
+    jumpCooldown: 0, // čas do naslednjega dovoljenega skoka
     color: "#d4f63b",
   },
   // Seznam aktivnih sovražnikov na platnu (napolni ga spawnWave)

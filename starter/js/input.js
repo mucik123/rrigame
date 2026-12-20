@@ -1,5 +1,6 @@
 import { world } from "./world.js";
 import { resetGame } from "./game.js";
+import { startJump } from "./player.js";
 
 function mapKey(e) {
   if (e.key === "ArrowUp") return "w";
@@ -26,6 +27,13 @@ window.addEventListener("keydown", (e) => {
   // Ponovni zagon igre s tipko r / R (brez ponavljanja ob držanju tipke)
   if (k === "r" && !e.repeat) {
     resetGame();
+    return;
+  }
+
+  // Skok s preslednico (Space); preventDefault prepreči drsenje strani
+  if (e.key === " ") {
+    e.preventDefault();
+    if (!e.repeat) startJump();
     return;
   }
 
