@@ -18,8 +18,8 @@ export const ENEMY_BASE_COUNT = 2; // osnovno število sovražnikov pred prište
 export const PORTAL_SIZE = 40; // velikost portala za naslednji val (širina in višina v px)
 
 export const HEAL_SIZE = 18; // velikost healinga na tleh (širina in višina v px)
-export const HEAL_INTERVAL = 7; // na koliko sekund se pojavi nov healing
-export const HEAL_MAX = 2; // največ healingov hkrati na tleh
+export const HEAL_INTERVAL = 15; // na koliko sekund se pojavi nov healing
+export const HEAL_MAX = 1; // največ healingov hkrati na tleh
 export const HEAL_AMOUNT = 1; // koliko HP doda en healing
 
 // Tipa sovražnikov: walker (trpežnejši, počasnejši) in runner (hitrejši, 1 HP)
@@ -38,8 +38,11 @@ export const KINDS = {
   },
 };
 
-export const walls = [
-  { x: 200, y: 130, w: 120, h: 48 },
-  { x: 500, y: 210, w: 120, h: 48 },
-  { x: 150, y: 200, w: 48, h: 120 }
-];
+export const WALL_THICKNESS = 48; // debelina zidu v px
+export const WALL_MIN_LENGTH = 80; // najkrajši zid v px
+export const WALL_MAX_LENGTH = 180; // najdaljši zid v px
+export const WALL_MIN_COUNT = 3; // najmanj zidov v valu
+export const WALL_MAX_COUNT = 5; // največ zidov v valu
+
+// Seznam zidov trenutnega vala; ob vsakem novem valu ga napolni generateWalls() v walls.js
+export const walls = [];

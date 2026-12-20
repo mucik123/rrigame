@@ -1,6 +1,7 @@
 import { CONTACT_DAMAGE, ENEMY_BASE_COUNT, ENEMY_SIZE, HURT_COOLDOWN, KINDS, walls } from "./config.js";
 import { aabbOverlap, moveWithWalls } from "./collision.js";
 import { world } from "./world.js";
+import { generateWalls } from "./walls.js";
 
 // Poišče veljavno pozicijo na robu platna, ki se ne prekriva z igralcem ali zidovi
 function findEdgeSpawnPosition(w, h) {
@@ -51,6 +52,9 @@ export function spawnWave(n) {
   const { enemies } = world;
   world.wave = n;
   enemies.length = 0;
+
+  // Vsak val dobi nove naključne zidove (pred sovražniki, da se ne pojavijo v zidu)
+  generateWalls();
 
   const count = ENEMY_BASE_COUNT + n;
   for (let i = 0; i < count; i++) {
