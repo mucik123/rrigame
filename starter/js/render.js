@@ -14,6 +14,18 @@ export function draw() {
     ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
   }
 
+  // Izris portala: vijoličen kvadrat, ki rahlo utripa, s temno sredino
+  if (world.portal) {
+    const p = world.portal;
+    const pulse = Math.sin(performance.now() / 200) * 3; // utripanje za +-3 px
+
+    ctx.fillStyle = "#a855f7";
+    ctx.fillRect(p.x - pulse, p.y - pulse, p.w + pulse * 2, p.h + pulse * 2);
+
+    ctx.fillStyle = "#3b0764";
+    ctx.fillRect(p.x + 8, p.y + 8, p.w - 16, p.h - 16);
+  }
+
   // Izris healingov na tleh: zelen kvadrat z belim križcem
   for (const heal of world.heals) {
     ctx.fillStyle = "#16a34a";
@@ -131,6 +143,15 @@ export function draw() {
       ctx.fillStyle = "#22c55e"; // zelena, ko lahko skočiš
       ctx.fillText("SKOK: pripravljen", barX, barY + barH + 51);
     }
+  }
+
+  // Ko je portal odprt, na sredini zgoraj napiši, kaj mora igralec narediti
+  if (state === "PLAYING" && world.portal) {
+    ctx.textAlign = "center";
+    ctx.font = "18px monospace";
+    ctx.fillStyle = "#c084fc";
+    ctx.fillText("Val počiščen! Pojdi v portal", W / 2, 30);
+    ctx.textAlign = "start";
   }
 
   if (state === "PAUSED") {

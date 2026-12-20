@@ -28,6 +28,7 @@ export const world = {
   enemies: [],
   bullets: [], // aktivni projektili na platnu
   shotTimer: 0, // čas do naslednjega dovoljenega strela (cooldown)
+  portal: null, // portal do naslednjega vala (null = ni portala)
   heals: [], // healingi, ki ležijo na tleh
   healTimer: HEAL_INTERVAL, // odštevanje do naslednjega healinga
   mouse: {

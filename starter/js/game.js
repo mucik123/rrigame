@@ -4,6 +4,7 @@ import { updatePlayer } from "./player.js";
 import { spawnWave, updateEnemies, updateEnemy } from "./enemies.js";
 import { shoot, updateBullets } from "./bullets.js";
 import { updateHeals } from "./heals.js";
+import { updatePortal } from "./portal.js";
 import { HEAL_INTERVAL } from "./config.js";
 import { draw } from "./render.js";
 
@@ -25,6 +26,7 @@ export function resetGame() {
 
   // Ponastavi rezultat, val in sovražnike za 1. val
   world.score = 0;
+  world.portal = null; // ob ponovnem zagonu ni portala
   spawnWave(1);
 
   // Počisti vse aktivne izstrelke in ponastavi časovnike
@@ -72,10 +74,8 @@ function update(dt) {
 
   updateBullets(dt);
 
-  // Pravilo novega vala: ko je enemies.length === 0, pokliči spawnWave(wave + 1)
-  if (world.enemies.length === 0) {
-    spawnWave(world.wave + 1);
-  }
+  // Ko je val počiščen, se pojavi portal; naslednji val se začne, ko igralec stopi vanj
+  updatePortal();
 }
 
 /**
