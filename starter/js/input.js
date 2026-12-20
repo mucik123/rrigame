@@ -14,8 +14,9 @@ function mapKey(e) {
 // Pretvori koordinate miške iz okna brskalnika v koordinate platna (canvas)
 function mouseOnCanvas(e) {
   const rect = world.canvas.getBoundingClientRect();
-  const scaleX = world.canvas.width / rect.width;
-  const scaleY = world.canvas.height / rect.height;
+  // Delimo z velikostjo igre (world.W/H), ne platna, ker ima platno več pikslov
+  const scaleX = world.W / rect.width;
+  const scaleY = world.H / rect.height;
 
   world.mouse.x = (e.clientX - rect.left) * scaleX;
   world.mouse.y = (e.clientY - rect.top) * scaleY;

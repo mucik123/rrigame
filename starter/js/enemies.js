@@ -12,6 +12,7 @@ import {
 import { aabbOverlap, moveWithWalls } from "./collision.js";
 import { world } from "./world.js";
 import { generateWalls } from "./walls.js";
+import { playSound } from "./sound.js";
 
 // Poišče veljavno pozicijo na robu platna, ki se ne prekriva z igralcem ali zidovi
 function findEdgeSpawnPosition(w, h) {
@@ -168,6 +169,7 @@ export function updateEnemies() {
     if (aabbOverlap(player, danger)) {
       player.hp = Math.max(0, player.hp - CONTACT_DAMAGE);
       player.hurtTimer = HURT_COOLDOWN;
+      playSound("poskodba"); // zvok, ko igralec izgubi HP
       break;
     }
   }

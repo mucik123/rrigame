@@ -2,6 +2,7 @@ import { PORTAL_SIZE, walls } from "./config.js";
 import { aabbOverlap } from "./collision.js";
 import { spawnWave } from "./enemies.js";
 import { world } from "./world.js";
+import { playSound } from "./sound.js";
 
 // Postavi portal na naključno prosto mesto, ne v zid in ne preblizu igralca
 function spawnPortal() {
@@ -39,6 +40,7 @@ export function updatePortal() {
   if (world.portal && aabbOverlap(player, world.portal)) {
     world.portal = null;
     world.bullets.length = 0; // počisti stare izstrelke
+    playSound("portal"); // zvok vstopa v portal
     spawnWave(world.wave + 1);
   }
 }

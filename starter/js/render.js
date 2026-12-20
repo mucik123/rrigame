@@ -1,6 +1,7 @@
 import { JUMP_DURATION, JUMP_HEIGHT, walls } from "./config.js";
 import { aabbOverlap } from "./collision.js";
 import { world } from "./world.js";
+import { getImage } from "./images.js";
 
 export function draw() {
   const { ctx, W, H, player, enemies, bullets, keys, state, score, wave } = world;
@@ -26,8 +27,14 @@ export function draw() {
     ctx.fillRect(p.x + 8, p.y + 8, p.w - 16, p.h - 16);
   }
 
-  // Izris healingov na tleh: zelen kvadrat z belim križcem
+  // Izris healingov na tleh: slika heal.png (če obstaja) ali zelen kvadrat z belim križcem
+  const healImage = getImage("heal");
   for (const heal of world.heals) {
+    if (healImage) {
+      ctx.drawImage(healImage, heal.x, heal.y, heal.w, heal.h);
+      continue; // slika je narisana, križca ne rišemo
+    }
+
     ctx.fillStyle = "#16a34a";
     ctx.fillRect(heal.x, heal.y, heal.w, heal.h);
 
@@ -42,18 +49,25 @@ export function draw() {
     const bulletHitEnemy = bullets.some((b) => aabbOverlap(b, enemy));
     const enemyColor = bulletHitEnemy ? "#facc15" : enemy.color;
 
-    if (enemy.kind === "jumper") {
-      // Skakač je trikotnik; med skokom se dvigne in pod njim je senca
-      let lift = 0;
-      if (enemy.jumpTimer > 0) {
-        const progress = 1 - Math.max(0, enemy.jumpTimer) / JUMP_DURATION; // od 0 do 1
-        lift = Math.sin(progress * Math.PI) * JUMP_HEIGHT;
+    // Med skokom (samo skakač) se sovražnik dvigne in pod njim je senca
+    let enemyLift = 0;
+    if (enemy.jumpTimer > 0) {
+      const progress = 1 - Math.max(0, enemy.jumpTimer) / JUMP_DURATION; // od 0 do 1
+      enemyLift = Math.sin(progress * Math.PI) * JUMP_HEIGHT;
 
-        ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
-        ctx.fillRect(enemy.x + 4, enemy.y + enemy.h - 6, enemy.w - 8, 6); // senca
-      }
+      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      ctx.fillRect(enemy.x + 4, enemy.y + enemy.h - 6, enemy.w - 8, 6); // senca
+    }
+    const ey = enemy.y - enemyLift;
 
-      const ey = enemy.y - lift;
+    // Slika za ta tip sovražnika (walker.png, runner.png, jumper.png), če obstaja
+    const enemyImage = getImage(enemy.kind);
+
+    if (enemyImage) {
+      // Nariši sliko v velikosti sovražnika
+      ctx.drawImage(enemyImage, enemy.x, ey, enemy.w, enemy.h);
+    } else if (enemy.kind === "jumper") {
+      // Brez slike: skakač je trikotnik
       ctx.fillStyle = enemyColor;
       ctx.beginPath();
       ctx.moveTo(enemy.x + enemy.w / 2, ey); // zgornji vrh
@@ -62,7 +76,7 @@ export function draw() {
       ctx.closePath();
       ctx.fill();
     } else {
-      // Walker in runner sta kvadrata
+      // Brez slike: walker in runner sta kvadrata
       ctx.fillStyle = enemyColor;
       ctx.fillRect(enemy.x, enemy.y, enemy.w, enemy.h);
     }
@@ -105,18 +119,38 @@ export function draw() {
 
   // Igralec se nariše za "lift" px višje, ko je v zraku
   const py = player.y - lift;
-  ctx.fillRect(player.x, py, player.w, player.h);
+  const playerImage = getImage("igralec");
 
-  // Izris vseh aktivnih izstrelkov kot pravokotnikov/kvadratkov
-  ctx.fillStyle = "#fde047";
-  for (const b of bullets) {
-    ctx.fillRect(b.x, b.y, b.w, b.h);
+  if (playerImage) {
+    // S sliko: ob poškodbi igralec utripa (napol prozoren)
+    if (player.hurtTimer > 0) ctx.globalAlpha = 0.5;
+    ctx.drawImage(playerImage, player.x, py, player.w, player.h);
+    ctx.globalAlpha = 1; // vrni normalno prosojnost
+  } else {
+    // Brez slike: kvadrat z dvema očesoma
+    ctx.fillRect(player.x, py, player.w, player.h);
+
+    ctx.fillStyle = "#93c5fd";
+    // Oči so postavljene glede na velikost igralca, da ostanejo na pravem mestu
+    ctx.fillRect(player.x + player.w * 0.25, py + player.h * 0.25, 6, 6);
+    ctx.fillRect(player.x + player.w * 0.6, py + player.h * 0.25, 6, 6);
   }
 
-  // Majhen "obraz" / smer — samo vizualni hint (opcijsko)
-  ctx.fillStyle = "#93c5fd";
-  ctx.fillRect(player.x + 8, py + 8, 6, 6);
-  ctx.fillRect(player.x + 18, py + 8, 6, 6);
+  // Izris vseh aktivnih izstrelkov: slika (če obstaja) ali rumen kvadratek
+  const bulletImage = getImage("izstrelek");
+  ctx.fillStyle = "#fde047";
+  for (const b of bullets) {
+    if (bulletImage) {
+      // Sliko zavrtimo v smer leta izstrelka (slika mora kazati v desno)
+      ctx.save();
+      ctx.translate(b.x + b.w / 2, b.y + b.h / 2); // premik v središče izstrelka
+      ctx.rotate(Math.atan2(b.vy, b.vx)); // kot smeri leta
+      ctx.drawImage(bulletImage, -b.w / 2, -b.h / 2, b.w, b.h);
+      ctx.restore(); // vrni platno v normalno stanje
+    } else {
+      ctx.fillRect(b.x, b.y, b.w, b.h);
+    }
+  }
 
   // Majhen debug napis na platnu
   const rx = Math.round(player.x);

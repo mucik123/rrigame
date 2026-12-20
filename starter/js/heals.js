@@ -1,6 +1,7 @@
 import { HEAL_AMOUNT, HEAL_INTERVAL, HEAL_MAX, HEAL_SIZE, walls } from "./config.js";
 import { aabbOverlap } from "./collision.js";
 import { world } from "./world.js";
+import { playSound } from "./sound.js";
 
 // Postavi nov healing na naključno prosto mesto na tleh (ne v zid in ne na igralca)
 function spawnHeal() {
@@ -43,6 +44,7 @@ export function updateHeals(dt) {
     if (aabbOverlap(player, heals[i]) && player.hp < player.maxHp) {
       player.hp = Math.min(player.maxHp, player.hp + HEAL_AMOUNT);
       heals.splice(i, 1); // odstrani pobrani healing
+      playSound("heal"); // zvok pobranega healinga
     }
   }
 }

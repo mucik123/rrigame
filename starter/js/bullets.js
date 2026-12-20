@@ -1,6 +1,7 @@
 import { BULLET_COOLDOWN, BULLET_SIZE, BULLET_SPEED, POINTS_PER_KILL, walls } from "./config.js";
 import { aabbOverlap } from "./collision.js";
 import { world } from "./world.js";
+import { playSound } from "./sound.js";
 
 // Izstreli nov projektil iz središča igralca proti trenutnemu položaju miške
 export function shoot() {
@@ -33,6 +34,8 @@ export function shoot() {
 
   // Ponastavi cooldown, da prepreči neskončen rafal vsak frejm
   world.shotTimer = BULLET_COOLDOWN;
+
+  playSound("strel"); // zvok strela
 }
 
 // Premakne vse izstrelke in odstrani tiste, ki gredo izven platna, v oviro ali zadenejo sovražnika
@@ -58,6 +61,7 @@ export function updateBullets(dt) {
       if (aabbOverlap(b, enemy)) {
         hitEnemy = true;
         enemy.hp -= 1; // zmanjšaj zdravje zadetega sovražnika
+        playSound("zadetek"); // zvok zadetka
 
         // Če sovražnik nima več HP, ga odstrani in prištej njegove točke
         if (enemy.hp <= 0) {

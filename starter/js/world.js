@@ -1,21 +1,26 @@
-import { HEAL_INTERVAL, PLAYER_MAX_HP, PLAYER_SPEED } from "./config.js";
+import { GAME_H, GAME_W, HEAL_INTERVAL, PLAYER_MAX_HP, PLAYER_SIZE, PLAYER_SPEED, RENDER_SCALE } from "./config.js";
 
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
+// Platno ima več pikslov kot igra (ostrejša slika), logika pa ostane v velikosti GAME_W × GAME_H
+canvas.width = GAME_W * RENDER_SCALE;
+canvas.height = GAME_H * RENDER_SCALE;
+ctx.scale(RENDER_SCALE, RENDER_SCALE); // vse risanje se samodejno poveča
+
 export const world = {
   canvas,
   ctx,
-  W: canvas.width,
-  H: canvas.height,
+  W: GAME_W, // širina igre (ne platna)
+  H: GAME_H, // višina igre (ne platna)
   state: "PLAYING",
   score: 0, // skupno število točk igralca
   wave: 1, // trenutni val sovražnikov (začne pri 1)
   player: {
-    x: canvas.width / 2 - 16,
-    y: canvas.height / 2 - 16,
-    w: 32,
-    h: 32,
+    x: GAME_W / 2 - PLAYER_SIZE / 2, // začetek na sredini
+    y: GAME_H / 2 - PLAYER_SIZE / 2,
+    w: PLAYER_SIZE,
+    h: PLAYER_SIZE,
     speed: PLAYER_SPEED,
     hp: PLAYER_MAX_HP, // trenutno zdravje igralca
     maxHp: PLAYER_MAX_HP, // največje zdravje igralca

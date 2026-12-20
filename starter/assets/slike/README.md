@@ -1,0 +1,17 @@
+# Slike
+
+Sem daj slike v formatu **.png** s točno temi imeni (male črke):
+
+| Datoteka | Kaj prikazuje |
+|----------|---------------|
+| `igralec.png` | igralec |
+| `walker.png` | walker (počasen, 2 HP) |
+| `runner.png` | runner (hiter, 1 HP) |
+| `jumper.png` | skakač (od 5. vala, skače čez zidove) |
+| `izstrelek.png` | izstrelek |
+| `heal.png` | healing na tleh (+1 HP), raztegne se na **18 × 18 px** |
+
+- Igralec in sovražniki se raztegnejo na **32 × 32 px**, zato naj bo slika kvadratna (npr. 32×32 ali 64×64).
+- Izstrelek se raztegne na **15 × 15 px** in se obrne v smer leta, zato naj slika **kaže v desno** (→).
+- Uporabi prozorno ozadje (PNG s prosojnostjo), da ni videti kvadrata okoli lika.
+- Če katere slike ni, se nariše navaden lik (kvadrat ali trikotnik).

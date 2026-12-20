@@ -1,6 +1,7 @@
 import { JUMP_COOLDOWN, JUMP_DURATION, SPRINT_MULTIPLIER, walls } from "./config.js";
 import { aabbOverlap, moveWithWalls } from "./collision.js";
 import { world } from "./world.js";
+import { playSound } from "./sound.js";
 
 // Začne skok (tipka Space), če igralec ni že v zraku in je cooldown potekel
 export function startJump() {
@@ -10,6 +11,7 @@ export function startJump() {
 
   player.jumpTimer = JUMP_DURATION;
   player.jumpCooldown = JUMP_COOLDOWN; // 7 s čakanja, šteje se od trenutka skoka
+  playSound("skok"); // zvok skoka
 }
 
 /**

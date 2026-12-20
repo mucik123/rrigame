@@ -1,4 +1,12 @@
-import { WALL_MAX_COUNT, WALL_MAX_LENGTH, WALL_MIN_COUNT, WALL_MIN_LENGTH, WALL_THICKNESS, walls } from "./config.js";
+import {
+  WALL_MAX_COUNT,
+  WALL_MAX_LENGTH,
+  WALL_MAX_THICKNESS,
+  WALL_MIN_COUNT,
+  WALL_MIN_LENGTH,
+  WALL_MIN_THICKNESS,
+  walls,
+} from "./config.js";
 import { aabbOverlap } from "./collision.js";
 import { world } from "./world.js";
 
@@ -26,9 +34,10 @@ export function generateWalls() {
   for (let attempt = 0; attempt < 200 && walls.length < count; attempt++) {
     // Naključno izberi vodoraven ali navpičen zid
     const length = randomInt(WALL_MIN_LENGTH, WALL_MAX_LENGTH);
+    const thickness = randomInt(WALL_MIN_THICKNESS, WALL_MAX_THICKNESS); // vsak zid ima svojo debelino
     const horizontal = Math.random() < 0.5;
-    const w = horizontal ? length : WALL_THICKNESS;
-    const h = horizontal ? WALL_THICKNESS : length;
+    const w = horizontal ? length : thickness;
+    const h = horizontal ? thickness : length;
 
     // Naključna pozicija, ki ni preblizu roba platna
     const wall = {

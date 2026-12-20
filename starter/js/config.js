@@ -1,3 +1,8 @@
+export const GAME_W = 800; // širina igre v "igralnih" pikslih
+export const GAME_H = 450; // višina igre v "igralnih" pikslih
+export const RENDER_SCALE = 2; // platno ima 2× več pikslov za ostrejšo sliko (1600 × 900)
+
+export const PLAYER_SIZE = 44; // velikost igralca v px (širina in višina)
 export const PLAYER_SPEED = 320; // piksli na sekundo (delta-time)
 export const SPRINT_MULTIPLIER = 1.6; // množitelj hitrosti ob sprintu
 export const JUMP_DURATION = 0.45; // koliko sekund traja skok (takrat gre igralec čez zidove)
@@ -48,7 +53,8 @@ export const KINDS = {
 export const JUMPER_FROM_WAVE = 5; // od katerega vala naprej se pojavljajo skakači (trikotniki)
 export const ENEMY_JUMP_COOLDOWN = 2; // koliko sekund mora skakač čakati med skoki
 
-export const WALL_THICKNESS = 48; // debelina zidu v px
+export const WALL_MIN_THICKNESS = 20; // najtanjši zid v px
+export const WALL_MAX_THICKNESS = 40; // najdebelejši zid v px
 export const WALL_MIN_LENGTH = 80; // najkrajši zid v px
 export const WALL_MAX_LENGTH = 180; // najdaljši zid v px
 export const WALL_MIN_COUNT = 3; // najmanj zidov v valu

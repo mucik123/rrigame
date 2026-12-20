@@ -49,10 +49,13 @@ kbd {
 
 #game {
   display: block;
+  /* Platno se poveča čez cel zaslon, a ohrani razmerje 16:9 (800 × 450).
+     Logika igre ostane 800 × 450, brskalnik sliko samo raztegne.
+     120px odštejemo za naslov in namig nad platnom. */
+  width: min(95vw, calc((100vh - 120px) * 16 / 9));
+  height: auto;
   background: #1a1d23;
   border: 2px solid #3c4048;
   border-radius: 6px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-  /* pixel-art prijazno, ko bodo spritei */
-  image-rendering: pixelated;
 }

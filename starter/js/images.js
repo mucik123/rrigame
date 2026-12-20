@@ -1,0 +1,26 @@
+// Slike igre: datoteke so v mapi assets/slike/ in morajo imeti točno ta imena (format .png)
+const IMAGE_FILES = {
+  igralec: "assets/slike/igralec.png", // igralec
+  walker: "assets/slike/walker.png", // počasen sovražnik z 2 HP
+  runner: "assets/slike/runner.png", // hiter sovražnik
+  jumper: "assets/slike/jumper.png", // skakač (od 5. vala)
+  izstrelek: "assets/slike/izstrelek.png", // izstrelek (slika naj kaže v desno)
+  heal: "assets/slike/heal.png", // healing na tleh (+1 HP)
+};
+
+// Vnaprej naloži vse slike
+const images = {};
+for (const name in IMAGE_FILES) {
+  const img = new Image();
+  img.src = IMAGE_FILES[name];
+  images[name] = img;
+}
+
+// Vrne sliko, če je naložena; sicer null (takrat se nariše navaden lik)
+export function getImage(name) {
+  const img = images[name];
+  if (img && img.complete && img.naturalWidth > 0) {
+    return img;
+  }
+  return null;
+}
