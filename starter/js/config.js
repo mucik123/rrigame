@@ -7,7 +7,7 @@ export const PLAYER_SIZE = 44; // velikost igralca v px (širina in višina)
 export const PLAYER_SPEED = 320; // piksli na sekundo (delta-time)
 export const SPRINT_MULTIPLIER = 1.6; // množitelj hitrosti ob sprintu
 export const JUMP_DURATION = 0.45; // koliko sekund traja skok (takrat gre igralec čez zidove)
-export const JUMP_COOLDOWN = 7; // koliko sekund moraš čakati od enega skoka do naslednjega
+export const JUMP_COOLDOWN = 3; // koliko sekund moraš čakati od enega skoka do naslednjega
 export const JUMP_HEIGHT = 14; // za koliko px se igralec vizualno dvigne na vrhu skoka
 
 export const BULLET_SPEED = 400; // hitrost izstrelka v pikslih na sekundo
@@ -74,7 +74,7 @@ export const KINDS = {
 export const JUMPER_FROM_WAVE = 6; // od katerega vala naprej se pojavljajo skakači (trikotniki)
 export const ENEMY_JUMP_COOLDOWN = 2; // koliko sekund mora skakač čakati med skoki
 
-export const BOSS3_WAVE = 1; // v katerem valu pride tretji boss (ognjene ovire namesto zidov)
+export const BOSS3_WAVE = 15; // v katerem valu pride tretji boss (ognjene ovire namesto zidov)
 export const BOSS3_SIZE = 100; // velikost tretjega bossa v px (širina in višina)
 export const FIRE_COUNT = 4; // koliko ognjenih ovir je v valu s tretjim bossom
 export const FIRE_W = 70; // širina ognja v px
