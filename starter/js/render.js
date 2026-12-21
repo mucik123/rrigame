@@ -1,4 +1,4 @@
-import { JUMP_DURATION, JUMP_HEIGHT, WALL_TILE_SIZE, walls } from "./config.js";
+import { GAME_TITLE, JUMP_DURATION, JUMP_HEIGHT, WALL_TILE_SIZE, walls } from "./config.js";
 import { aabbOverlap } from "./collision.js";
 import { world } from "./world.js";
 import { getImage } from "./images.js";
@@ -27,6 +27,70 @@ function drawScores(ctx, centerX, startY) {
   });
 }
 
+// Vrstice s kontrolami na začetnem zaslonu: [tipka, opis]
+const CONTROLS = [
+  ["WASD / puščice", "premikanje"],
+  ["Shift", "sprint"],
+  ["Levi klik", "streljanje"],
+  ["Space", "skok čez zid"],
+  ["P", "pavza"],
+  ["R", "nova igra"],
+  ["F11", "cel zaslon"],
+];
+
+// Nariše začetni zaslon: naslov, kontrole, rekord in navodilo za začetek
+function drawMenu(ctx, W, H) {
+  // Zatemni ring, da se napisi dobro vidijo
+  ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+  ctx.fillRect(0, 0, W, H);
+
+  // Igralec na levi in nasprotnik na desni (če sliki obstajata)
+  const playerImage = getImage("igralec");
+  const enemyImage = getImage("walker");
+  if (playerImage) ctx.drawImage(playerImage, 45, 140, 165, 220);
+  if (enemyImage) ctx.drawImage(enemyImage, W - 235, 170, 190, 190);
+
+  ctx.textAlign = "center";
+
+  // Naslov s sijem
+  ctx.save();
+  ctx.shadowColor = "#ef4444";
+  ctx.shadowBlur = 30;
+  ctx.font = "bold 58px monospace";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(GAME_TITLE, W / 2, 100);
+  ctx.restore(); // ostali napisi so brez sija
+
+  // Kontrole: tipka je desno poravnana, opis levo, da nastaneta dva stolpca
+  ctx.font = "15px monospace";
+  CONTROLS.forEach(([key, text], i) => {
+    const y = 155 + i * 25;
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#fde047";
+    ctx.fillText(key, W / 2 + 5, y);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(text, W / 2 + 25, y);
+  });
+
+  ctx.textAlign = "center";
+
+  // Rekord pokaži samo, če je že kakšen rezultat zabeležen
+  if (scores.length > 0) {
+    ctx.font = "bold 18px monospace";
+    ctx.fillStyle = "#fde047";
+    ctx.fillText(`REKORD: ${scores[0]}`, W / 2, 348);
+  }
+
+  // Utripajoče navodilo (prosojnost gre od 0.4 do 1)
+  ctx.globalAlpha = 0.7 + Math.sin(performance.now() / 300) * 0.3;
+  ctx.font = "bold 22px monospace";
+  ctx.fillStyle = "#22c55e";
+  ctx.fillText("Pritisni ENTER za začetek", W / 2, 395);
+  ctx.globalAlpha = 1;
+  ctx.textAlign = "start";
+}
+
 // Zapolni zid s ploščicami slike, da se slika ne raztegne pri dolgih zidovih
 function drawWallImage(ctx, img, wall) {
   ctx.save();
@@ -53,6 +117,12 @@ export function draw() {
   const backgroundImage = getImage("ozadje");
   if (backgroundImage) {
     ctx.drawImage(backgroundImage, 0, 0, W, H);
+  }
+
+  // Na začetnem zaslonu ne rišemo igre, samo meni
+  if (state === "MENU") {
+    drawMenu(ctx, W, H);
+    return;
   }
 
   // Zidovi: slika zid.png (če obstaja) ali navadna barva

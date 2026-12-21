@@ -13,7 +13,7 @@ export const world = {
   ctx,
   W: GAME_W, // širina igre (ne platna)
   H: GAME_H, // višina igre (ne platna)
-  state: "PLAYING",
+  state: "MENU", // MENU -> PLAYING <-> PAUSED, na koncu GAME_OVER
   score: 0, // skupno število točk igralca
   wave: 1, // trenutni val sovražnikov (začne pri 1)
   player: {

@@ -42,6 +42,12 @@ window.addEventListener("keydown", (e) => {
 
   const k = mapKey(e);
 
+  // Na začetnem zaslonu deluje samo ENTER, ki začne igro
+  if (world.state === "MENU") {
+    if (e.key === "Enter") resetGame();
+    return;
+  }
+
   // Ponovni zagon igre s tipko r / R (brez ponavljanja ob držanju tipke)
   if (k === "r" && !e.repeat) {
     resetGame();

@@ -12,9 +12,6 @@ import { saveScore } from "./scores.js";
 
 let lastTime = 0;
 
-// Ob zagonu igre takoj ustvari prvi val sovražnikov
-spawnWave(1);
-
 // Ponastavi stanje igre, igralca, sovražnike in izstrelke na začetne vrednosti
 export function resetGame() {
   const { player, W, H, bullets } = world;

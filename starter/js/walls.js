@@ -1,4 +1,5 @@
 import {
+  PLAYER_SIZE,
   WALL_MAX_COUNT,
   WALL_MAX_LENGTH,
   WALL_MAX_THICKNESS,
@@ -11,7 +12,8 @@ import { aabbOverlap } from "./collision.js";
 import { world } from "./world.js";
 
 const EDGE_GAP = 50; // prostor ob robu platna, kjer ni zidov (tam se pojavijo sovražniki)
-const GAP = 40; // najmanjši prostor med zidovi in okoli igralca, da se lahko gre mimo
+// Najmanjši prostor med zidovi in okoli igralca; vedno širši od igralca, da gre lahko skozi
+const GAP = PLAYER_SIZE + 20;
 
 // Naključno celo število med min in max (vključno)
 function randomInt(min, max) {

@@ -1,3 +1,4 @@
+export const GAME_TITLE = "MARKO JACK VS DIGITALCI"; // ime igre na začetnem zaslonu
 export const GAME_W = 800; // širina igre v "igralnih" pikslih
 export const GAME_H = 450; // višina igre v "igralnih" pikslih
 export const RENDER_SCALE = 2; // platno ima 2× več pikslov za ostrejšo sliko (1600 × 900)
