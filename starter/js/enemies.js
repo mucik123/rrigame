@@ -93,6 +93,7 @@ function addEnemy(kindKey, x, y, w, h) {
     charges: spec.charges === true, // ali se zaletava v igralca (boss2 in boss3)
     phase: "AIM", // kaj trenutno dela (boss2 in boss3): AIM, DASH ali REST
     phaseTimer: BOSS2_AIM_TIME, // čas do konca faze (boss2 in boss3)
+    spin: 0, // zasuk slike med zaletom v radianih (boss2 in boss3)
     angle: 0, // smer zaleta v radianih (boss2 in boss3)
     hasThrown: false, // ali je v tem počitku že vrgel matične plošče (samo boss3)
   });

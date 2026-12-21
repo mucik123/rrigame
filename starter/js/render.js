@@ -215,8 +215,12 @@ export function draw() {
     const enemyImage = getImage(enemy.kind);
 
     if (enemyImage) {
-      // Nariši sliko v velikosti sovražnika
-      ctx.drawImage(enemyImage, enemy.x, ey, enemy.w, enemy.h);
+      // Nariši sliko v velikosti sovražnika; bossa med zaletom zavrtimo okoli središča
+      ctx.save();
+      ctx.translate(enemy.x + enemy.w / 2, ey + enemy.h / 2);
+      ctx.rotate(enemy.spin); // pri ostalih sovražnikih je 0
+      ctx.drawImage(enemyImage, -enemy.w / 2, -enemy.h / 2, enemy.w, enemy.h);
+      ctx.restore();
     } else if (enemy.kind === "jumper") {
       // Brez slike: skakač je trikotnik
       ctx.fillStyle = enemyColor;

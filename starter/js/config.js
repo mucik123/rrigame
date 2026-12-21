@@ -85,6 +85,7 @@ export const BOSS2_SIZE = 90; // velikost drugega bossa v px (širina in višina
 export const BOSS2_AIM_TIME = 0.9; // koliko sekund meri pred zaletom (takrat se umakni)
 export const BOSS2_FAST_AIM_TIME = 0.55; // koliko sekund meri, ko ima manj kot pol HP
 export const BOSS2_LOCK_TIME = 0.25; // zadnji del merjenja, ko smeri ne spreminja več
+export const BOSS_SPIN_SPEED = 15; // hitrost vrtenja med zaletom v radianih na sekundo (6.28 = en obrat)
 export const BOSS2_REST_TIME = 1; // koliko sekund počiva po zaletu
 
 export const BOSS_WAVE = 5; // v katerem valu pride prvi boss (sam, brez zidov)

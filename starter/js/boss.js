@@ -9,6 +9,7 @@ import {
   BOSS_FAST_DELAY,
   BOSS_RING_COUNT,
   BOSS_SHOT_DELAY,
+  BOSS_SPIN_SPEED,
 } from "./config.js";
 import { world } from "./world.js";
 
@@ -73,6 +74,7 @@ export function updateChargingBoss(boss, dt) {
   } else if (boss.phase === "DASH") {
     boss.x += Math.cos(boss.angle) * boss.speed * dt;
     boss.y += Math.sin(boss.angle) * boss.speed * dt;
+    boss.spin += BOSS_SPIN_SPEED * dt; // med zaletom se vrti
 
     // Zalet se konča, ko boss zadene rob ringa
     const clampedX = Math.max(0, Math.min(W - boss.w, boss.x));
@@ -81,6 +83,7 @@ export function updateChargingBoss(boss, dt) {
       boss.x = clampedX;
       boss.y = clampedY;
       boss.phase = "REST";
+      boss.spin = 0; // po zaletu spet stoji pokonci
       boss.phaseTimer = BOSS2_REST_TIME;
       boss.hasThrown = false;
     }
