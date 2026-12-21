@@ -67,6 +67,8 @@ export function spawnWave(n) {
   // Vsak val dobi nove naključne zidove (pred sovražniki, da se ne pojavijo v zidu)
   generateWalls();
 
+  playSound("val"); // zvok ob začetku novega vala
+
   const count = ENEMY_BASE_COUNT + n;
   for (let i = 0; i < count; i++) {
     // Izbira tipa: od 5. vala vsak tretji je skakač, od 2. vala vsak drugi runner, ostali walker

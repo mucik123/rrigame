@@ -1,7 +1,22 @@
-import { JUMP_DURATION, JUMP_HEIGHT, walls } from "./config.js";
+import { JUMP_DURATION, JUMP_HEIGHT, WALL_TILE_SIZE, walls } from "./config.js";
 import { aabbOverlap } from "./collision.js";
 import { world } from "./world.js";
 import { getImage } from "./images.js";
+
+// Zapolni zid s ploščicami slike, da se slika ne raztegne pri dolgih zidovih
+function drawWallImage(ctx, img, wall) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(wall.x, wall.y, wall.w, wall.h);
+  ctx.clip(); // riši samo znotraj zidu, kar gleda čez, se odreže
+
+  for (let x = wall.x; x < wall.x + wall.w; x += WALL_TILE_SIZE) {
+    for (let y = wall.y; y < wall.y + wall.h; y += WALL_TILE_SIZE) {
+      ctx.drawImage(img, x, y, WALL_TILE_SIZE, WALL_TILE_SIZE);
+    }
+  }
+  ctx.restore(); // odstrani omejitev risanja
+}
 
 export function draw() {
   const { ctx, W, H, player, enemies, bullets, keys, state, score, wave } = world;
@@ -10,9 +25,21 @@ export function draw() {
   ctx.fillStyle = "#1a1d23";
   ctx.fillRect(0, 0, W, H);
 
+  // Slika ozadja čez celo platno (če obstaja)
+  const backgroundImage = getImage("ozadje");
+  if (backgroundImage) {
+    ctx.drawImage(backgroundImage, 0, 0, W, H);
+  }
+
+  // Zidovi: slika zid.png (če obstaja) ali navadna barva
+  const wallImage = getImage("zid");
   ctx.fillStyle = "#00ffea";
   for (const wall of walls) {
-    ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
+    if (wallImage) {
+      drawWallImage(ctx, wallImage, wall);
+    } else {
+      ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
+    }
   }
 
   // Izris portala: vijoličen kvadrat, ki rahlo utripa, s temno sredino
@@ -205,10 +232,14 @@ export function draw() {
 
   // Ko je portal odprt, na sredini zgoraj napiši, kaj mora igralec narediti
   if (state === "PLAYING" && world.portal) {
+    // Temna podlaga pod vrvmi ringa, da se napis dobro vidi
+    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+    ctx.fillRect(W / 2 - 155, 38, 310, 30);
+
     ctx.textAlign = "center";
-    ctx.font = "18px monospace";
-    ctx.fillStyle = "#c084fc";
-    ctx.fillText("Val počiščen! Pojdi v portal", W / 2, 30);
+    ctx.font = "bold 18px monospace";
+    ctx.fillStyle = "#fde047"; // rumena
+    ctx.fillText("Val počiščen! Pojdi v portal", W / 2, 59);
     ctx.textAlign = "start";
   }
 

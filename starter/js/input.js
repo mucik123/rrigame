@@ -1,6 +1,7 @@
 import { world } from "./world.js";
 import { resetGame } from "./game.js";
 import { startJump } from "./player.js";
+import { pauseMusic, startMusic } from "./sound.js";
 
 function mapKey(e) {
   if (e.key === "ArrowUp") return "w";
@@ -81,3 +82,17 @@ window.addEventListener("mouseup", (e) => {
     world.mouse.down = false;
   }
 });
+
+// Glasba igra med igranjem, v pavzi in ob GAME OVER pa je ustavljena.
+// Kličemo jo ob tipki/kliku, ker brskalnik pred tem ne dovoli zvoka.
+function updateMusic() {
+  if (world.state === "PLAYING") {
+    startMusic();
+  } else {
+    pauseMusic();
+  }
+}
+
+// Ta dva poslušalca sta zadnja, da P in R najprej spremenita stanje igre
+window.addEventListener("keydown", updateMusic);
+window.addEventListener("mousedown", updateMusic);

@@ -61,7 +61,6 @@ export function updateBullets(dt) {
       if (aabbOverlap(b, enemy)) {
         hitEnemy = true;
         enemy.hp -= 1; // zmanjšaj zdravje zadetega sovražnika
-        playSound("zadetek"); // zvok zadetka
 
         // Če sovražnik nima več HP, ga odstrani in prištej njegove točke
         if (enemy.hp <= 0) {

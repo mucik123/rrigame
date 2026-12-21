@@ -55,6 +55,7 @@ export const ENEMY_JUMP_COOLDOWN = 2; // koliko sekund mora skakač čakati med 
 
 export const WALL_MIN_THICKNESS = 20; // najtanjši zid v px
 export const WALL_MAX_THICKNESS = 40; // najdebelejši zid v px
+export const WALL_TILE_SIZE = 40; // velikost ene ploščice slike zid.png v px
 export const WALL_MIN_LENGTH = 80; // najkrajši zid v px
 export const WALL_MAX_LENGTH = 180; // najdaljši zid v px
 export const WALL_MIN_COUNT = 3; // najmanj zidov v valu

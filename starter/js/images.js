@@ -6,6 +6,8 @@ const IMAGE_FILES = {
   jumper: "assets/slike/jumper.png", // skakač (od 5. vala)
   izstrelek: "assets/slike/izstrelek.png", // izstrelek (slika naj kaže v desno)
   heal: "assets/slike/heal.png", // healing na tleh (+1 HP)
+  ozadje: "assets/slike/ozadje.png", // ozadje čez celo platno
+  zid: "assets/slike/zid.png", // vzorec zidu (se ponavlja)
 };
 
 // Vnaprej naloži vse slike

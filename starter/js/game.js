@@ -7,7 +7,7 @@ import { updateHeals } from "./heals.js";
 import { updatePortal } from "./portal.js";
 import { HEAL_INTERVAL } from "./config.js";
 import { draw } from "./render.js";
-import { playSound } from "./sound.js";
+import { pauseMusic, playSound, stopSound } from "./sound.js";
 
 let lastTime = 0;
 
@@ -38,6 +38,8 @@ export function resetGame() {
   world.heals.length = 0;
   world.healTimer = HEAL_INTERVAL;
 
+  stopSound("konec"); // ustavi zvok GAME OVER, če se še predvaja
+
   world.state = "PLAYING";
 }
 
@@ -60,6 +62,7 @@ function update(dt) {
   // Če je zdravje padlo na 0 ali manj, preklopi v GAME_OVER
   if (world.player.hp <= 0) {
     world.state = "GAME_OVER";
+    pauseMusic(); // ustavi glasbo, da se sliši zvok konca
     playSound("konec"); // zvok konca igre (zaigra samo enkrat, ker update v GAME_OVER ne teče)
     return;
   }

@@ -2,12 +2,14 @@ import { PORTAL_SIZE, walls } from "./config.js";
 import { aabbOverlap } from "./collision.js";
 import { spawnWave } from "./enemies.js";
 import { world } from "./world.js";
-import { playSound } from "./sound.js";
 
 // Postavi portal na naključno prosto mesto, ne v zid in ne preblizu igralca
 function spawnPortal() {
   const { W, H, player } = world;
   let portal = null;
+
+  // Desni zgornji kot, kjer je HUD (tam se portal ne bi videl)
+  const hudArea = { x: W - 190, y: 0, w: 190, h: 110 };
 
   for (let attempt = 0; attempt < 40; attempt++) {
     portal = {
@@ -21,7 +23,9 @@ function spawnPortal() {
     // Razdalja med portalom in igralcem, da portal ni takoj pod igralcem
     const dist = Math.hypot(portal.x - player.x, portal.y - player.y);
 
-    if (!hitsWall && dist > 150) break;
+    const underHud = aabbOverlap(portal, hudArea);
+
+    if (!hitsWall && !underHud && dist > 150) break;
   }
 
   world.portal = portal;
@@ -40,7 +44,6 @@ export function updatePortal() {
   if (world.portal && aabbOverlap(player, world.portal)) {
     world.portal = null;
     world.bullets.length = 0; // počisti stare izstrelke
-    playSound("portal"); // zvok vstopa v portal
     spawnWave(world.wave + 1);
   }
 }
