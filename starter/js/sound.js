@@ -45,6 +45,7 @@ const tracks = {
   normal: new Audio("assets/zvoki/glasba.mp3"),
   boss: new Audio("assets/zvoki/bossglasba.mp3"), // prvi boss (5. val)
   boss2: new Audio("assets/zvoki/boss2glasba.mp3"), // drugi boss (10. val)
+  boss3: new Audio("assets/zvoki/boss3glasba.mp3"), // tretji boss (15. val)
 };
 for (const name in tracks) {
   tracks[name].loop = true; // ko se konča, se začne znova
@@ -53,7 +54,7 @@ for (const name in tracks) {
 
 let music = tracks.normal; // glasba, ki je trenutno izbrana
 
-// Zamenja glasbo ob začetku vala; name je "normal", "boss" ali "boss2"
+// Zamenja glasbo ob začetku vala; name je "normal", "boss", "boss2" ali "boss3"
 export function switchMusic(name) {
   let next = tracks[name];
   if (next.error) next = tracks.boss; // če datoteke ni, vzemi glasbo prvega bossa

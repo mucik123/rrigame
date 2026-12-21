@@ -6,6 +6,9 @@ const IMAGE_FILES = {
   jumper: "assets/slike/jumper.png", // skakač (od 6. vala)
   boss: "assets/slike/boss1.png", // boss v 5. valu
   boss2: "assets/slike/boss2.png", // boss v 10. valu
+  boss3: "assets/slike/boss3.png", // boss v 15. valu
+  plosca: "assets/slike/plosca.png", // matična plošča, ki jo strelja boss3
+  ogenj: "assets/slike/ogenj.png", // ognjena ovira
   denar: "assets/slike/denar.png", // bankovec, ki ga strelja boss
   izstrelek: "assets/slike/izstrelek.png", // izstrelek (slika naj kaže v desno)
   heal: "assets/slike/heal.png", // healing na tleh (+1 HP)

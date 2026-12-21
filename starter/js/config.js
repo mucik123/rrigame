@@ -60,11 +60,25 @@ export const KINDS = {
     hp: 60, // toliko zadetkov zdrži
     color: "#38bdf8", // barva, če slike boss2.png ni
     points: 4000, // točke za premaganega bossa
+    charges: true, // zaletava se v igralca
+  },
+  boss3: {
+    speed: 620, // hitrost zaleta v px/s
+    hp: 80, // toliko zadetkov zdrži
+    color: "#a3a3a3", // barva, če slike boss3.png ni
+    points: 6000, // točke za premaganega bossa
+    charges: true, // zaletava se v igralca kot boss2
   },
 };
 
 export const JUMPER_FROM_WAVE = 6; // od katerega vala naprej se pojavljajo skakači (trikotniki)
 export const ENEMY_JUMP_COOLDOWN = 2; // koliko sekund mora skakač čakati med skoki
+
+export const BOSS3_WAVE = 1; // v katerem valu pride tretji boss (ognjene ovire namesto zidov)
+export const BOSS3_SIZE = 100; // velikost tretjega bossa v px (širina in višina)
+export const FIRE_COUNT = 4; // koliko ognjenih ovir je v valu s tretjim bossom
+export const FIRE_W = 70; // širina ognja v px
+export const FIRE_H = 40; // višina ognja v px
 
 export const BOSS2_WAVE = 10; // v katerem valu pride drugi boss (sam, brez zidov)
 export const BOSS2_SIZE = 90; // velikost drugega bossa v px (širina in višina)

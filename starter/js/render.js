@@ -170,6 +170,18 @@ export function draw() {
     ctx.fillRect(heal.x + 4, heal.y + heal.h / 2 - 2, heal.w - 8, 4); // vodoravna črta križca
   }
 
+  // Izris ognjenih ovir: slika ogenj.png (če obstaja) ali oranžen pravokotnik; plamen niha v višino
+  const fireImage = getImage("ogenj");
+  for (const fire of world.fires) {
+    const flicker = Math.sin(performance.now() / 90 + fire.x) * 3;
+    if (fireImage) {
+      ctx.drawImage(fireImage, fire.x, fire.y - flicker, fire.w, fire.h + flicker);
+    } else {
+      ctx.fillStyle = "#f97316";
+      ctx.fillRect(fire.x, fire.y - flicker, fire.w, fire.h + flicker);
+    }
+  }
+
   // Izris vseh sovražnikov iz seznama enemies
   for (const enemy of enemies) {
     // Opcijsko (Korak 4): sovražnik spremeni barvo, če ga zadene kateri od izstrelkov
@@ -187,8 +199,8 @@ export function draw() {
     }
     const ey = enemy.y - enemyLift;
 
-    // Drugi boss med merjenjem z rdečo črto pokaže, kam se bo zaletel
-    if (enemy.kind === "boss2" && enemy.phase === "AIM") {
+    // Boss2 in boss3 med merjenjem z rdečo črto pokažeta, kam se bosta zaletela
+    if (enemy.charges && enemy.phase === "AIM") {
       const cx = enemy.x + enemy.w / 2;
       const cy = enemy.y + enemy.h / 2;
       ctx.strokeStyle = "rgba(239, 68, 68, 0.45)";
@@ -275,17 +287,21 @@ export function draw() {
     ctx.fillRect(player.x + player.w * 0.6, py + player.h * 0.25, 6, 6);
   }
 
-  // Izris bankovcev bossa: slika denar.png (če obstaja) ali zelen pravokotnik, obrnjen v smer leta
-  const moneyImage = getImage("denar");
+  // Izris izstrelkov bossov: slika denar.png ali plosca.png (če obstaja) ali zelen pravokotnik
   for (const m of world.hazards) {
+    const itemImage = getImage(m.image);
+    // Bankovec je 2x širši kot visok, matična plošča je kvadratna
+    const itemW = m.image === "denar" ? m.w * 2 : m.w * 1.6;
+    const itemH = m.image === "denar" ? m.h : m.h * 1.6;
+
     ctx.save();
-    ctx.translate(m.x + m.w / 2, m.y + m.h / 2); // premik v središče bankovca
-    ctx.rotate(Math.atan2(m.vy, m.vx));
-    if (moneyImage) {
-      ctx.drawImage(moneyImage, -m.w, -m.h / 2, m.w * 2, m.h); // bankovec je 2x širši kot visok
+    ctx.translate(m.x + m.w / 2, m.y + m.h / 2); // premik v središče izstrelka
+    ctx.rotate(Math.atan2(m.vy, m.vx)); // obrni v smer leta
+    if (itemImage) {
+      ctx.drawImage(itemImage, -itemW / 2, -itemH / 2, itemW, itemH);
     } else {
       ctx.fillStyle = "#22c55e";
-      ctx.fillRect(-m.w, -m.h / 2, m.w * 2, m.h);
+      ctx.fillRect(-itemW / 2, -itemH / 2, itemW, itemH);
     }
     ctx.restore();
   }

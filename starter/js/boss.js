@@ -12,8 +12,8 @@ import {
 } from "./config.js";
 import { world } from "./world.js";
 
-// Izstreli en bankovec iz središča bossa pod danim kotom (v radianih)
-function throwMoney(boss, angle) {
+// Izstreli en predmet iz središča bossa pod danim kotom (v radianih); image je "denar" ali "plosca"
+function throwItem(boss, angle, image) {
   world.hazards.push({
     x: boss.x + boss.w / 2 - BOSS_BULLET_SIZE / 2,
     y: boss.y + boss.h / 2 - BOSS_BULLET_SIZE / 2,
@@ -21,13 +21,24 @@ function throwMoney(boss, angle) {
     h: BOSS_BULLET_SIZE,
     vx: Math.cos(angle),
     vy: Math.sin(angle),
+    image,
   });
+}
+
+// Vrže več predmetov v pahljači proti igralcu (srednji leti naravnost vanj)
+function throwFan(boss, count, image) {
+  const { player } = world;
+  const dx = player.x + player.w / 2 - (boss.x + boss.w / 2);
+  const dy = player.y + player.h / 2 - (boss.y + boss.h / 2);
+  const middle = Math.atan2(dy, dx);
+
+  for (let i = 0; i < count; i++) {
+    throwItem(boss, middle + (i - (count - 1) / 2) * BOSS_FAN_ANGLE, image);
+  }
 }
 
 // Boss stoji pri miru in strelja; kliče se vsak frejm
 export function updateBoss(boss, dt) {
-  const { player } = world;
-
   boss.shotTimer -= dt;
   if (boss.shotTimer > 0) return;
   boss.shotCount += 1;
@@ -35,24 +46,19 @@ export function updateBoss(boss, dt) {
   if (boss.shotCount % 4 === 0) {
     // Vsak četrti napad: bankovci v krogu na vse strani
     for (let i = 0; i < BOSS_RING_COUNT; i++) {
-      throwMoney(boss, (i / BOSS_RING_COUNT) * Math.PI * 2);
+      throwItem(boss, (i / BOSS_RING_COUNT) * Math.PI * 2, "denar");
     }
   } else {
     // Navaden napad: trije bankovci proti igralcu (levo, naravnost, desno)
-    const dx = player.x + player.w / 2 - (boss.x + boss.w / 2);
-    const dy = player.y + player.h / 2 - (boss.y + boss.h / 2);
-    const angle = Math.atan2(dy, dx);
-    throwMoney(boss, angle - BOSS_FAN_ANGLE);
-    throwMoney(boss, angle);
-    throwMoney(boss, angle + BOSS_FAN_ANGLE);
+    throwFan(boss, 3, "denar");
   }
 
   // Ko ima boss manj kot pol HP, strelja hitreje
   boss.shotTimer = boss.hp < boss.maxHp / 2 ? BOSS_FAST_DELAY : BOSS_SHOT_DELAY;
 }
 
-// Drugi boss se zaletava v igralca. Ponavlja tri faze: AIM (meri) -> DASH (zalet) -> REST (počiva)
-export function updateBoss2(boss, dt) {
+// Boss2 in boss3 se zaletavata v igralca. Ponavljata tri faze: AIM (meri) -> DASH (zalet) -> REST (počiva)
+export function updateChargingBoss(boss, dt) {
   const { player, W, H } = world;
   boss.phaseTimer -= dt;
 
@@ -76,7 +82,12 @@ export function updateBoss2(boss, dt) {
       boss.y = clampedY;
       boss.phase = "REST";
       boss.phaseTimer = BOSS2_REST_TIME;
+      boss.hasThrown = false;
     }
+  } else if (boss.kind === "boss3" && !boss.hasThrown && boss.phaseTimer <= BOSS2_REST_TIME / 2) {
+    // Boss3 sredi počitka vrže matične plošče: 3, pod polovico HP pa 5
+    throwFan(boss, boss.hp < boss.maxHp / 2 ? 5 : 3, "plosca");
+    boss.hasThrown = true;
   } else if (boss.phaseTimer <= 0) {
     // Konec počitka: spet začne meriti (hitreje, če ima manj kot pol HP)
     boss.phase = "AIM";
@@ -84,12 +95,15 @@ export function updateBoss2(boss, dt) {
   }
 }
 
-// Premakne bankovce in odstrani tiste, ki so zunaj platna
+// Premakne bankovce in matične plošče ter odstrani tiste, ki so zunaj platna
 export function updateHazards(dt) {
   const { hazards, enemies, W, H } = world;
 
-  // Ko je boss premagan, izginejo vsi bankovci
-  if (enemies.length === 0) hazards.length = 0;
+  // Ko je boss premagan, izginejo vsi izstrelki in ognji
+  if (enemies.length === 0) {
+    hazards.length = 0;
+    world.fires.length = 0;
+  }
 
   for (let i = hazards.length - 1; i >= 0; i--) {
     const m = hazards[i];

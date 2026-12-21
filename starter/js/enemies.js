@@ -2,6 +2,8 @@ import {
   BOSS2_AIM_TIME,
   BOSS2_SIZE,
   BOSS2_WAVE,
+  BOSS3_SIZE,
+  BOSS3_WAVE,
   BOSS_H,
   BOSS_HIT_MARGIN,
   BOSS_SHOT_DELAY,
@@ -22,7 +24,8 @@ import { world } from "./world.js";
 import { generateWalls } from "./walls.js";
 import { playSound, switchMusic } from "./sound.js";
 import { getTarget } from "./pathfinding.js";
-import { updateBoss, updateBoss2 } from "./boss.js";
+import { updateBoss, updateChargingBoss } from "./boss.js";
+import { spawnFires } from "./fires.js";
 
 // Poišče veljavno pozicijo na robu platna, ki se ne prekriva z igralcem ali zidovi
 function findEdgeSpawnPosition(w, h) {
@@ -87,42 +90,55 @@ function addEnemy(kindKey, x, y, w, h) {
     jumpCooldown: 0, // čas do naslednjega skoka
     shotTimer: BOSS_SHOT_DELAY, // čas do naslednjega strela (samo boss)
     shotCount: 0, // koliko napadov je že naredil (samo boss)
-    phase: "AIM", // kaj trenutno dela (samo boss2): AIM, DASH ali REST
-    phaseTimer: BOSS2_AIM_TIME, // čas do konca faze (samo boss2)
-    angle: 0, // smer zaleta v radianih (samo boss2)
+    charges: spec.charges === true, // ali se zaletava v igralca (boss2 in boss3)
+    phase: "AIM", // kaj trenutno dela (boss2 in boss3): AIM, DASH ali REST
+    phaseTimer: BOSS2_AIM_TIME, // čas do konca faze (boss2 in boss3)
+    angle: 0, // smer zaleta v radianih (boss2 in boss3)
+    hasThrown: false, // ali je v tem počitku že vrgel matične plošče (samo boss3)
   });
 }
 
+// Vrne tip bossa za val n ali null, če v tem valu ni bossa
+function bossForWave(n) {
+  if (n === BOSS_WAVE) return "boss";
+  if (n === BOSS2_WAVE) return "boss2";
+  if (n === BOSS3_WAVE) return "boss3";
+  return null;
+}
+
 // Začne val z bossom: brez zidov, boss zgoraj na sredini, igralec spodaj
-function spawnBoss(n) {
+function spawnBoss(kind) {
   const { W, H, player } = world;
   walls.length = 0;
   player.x = W / 2 - player.w / 2;
   player.y = H - player.h - 40;
 
-  if (n === BOSS_WAVE) {
+  if (kind === "boss") {
     addEnemy("boss", W / 2 - BOSS_W / 2, 60, BOSS_W, BOSS_H);
-  } else {
+  } else if (kind === "boss2") {
     addEnemy("boss2", W / 2 - BOSS2_SIZE / 2, 60, BOSS2_SIZE, BOSS2_SIZE);
+  } else {
+    addEnemy("boss3", W / 2 - BOSS3_SIZE / 2, 60, BOSS3_SIZE, BOSS3_SIZE);
+    spawnFires(); // tretji boss ima na mapi še ognjene ovire
   }
 }
 
-// Nastavi številko vala n in napolni world.enemies (val 1: walkerji, val 2+: walker + runner, val 5 in 10: boss)
+// Nastavi številko vala n in napolni world.enemies (val 1: walkerji, val 2+: walker + runner, val 5, 10 in 15: boss)
 export function spawnWave(n) {
   const { enemies } = world;
   world.wave = n;
   enemies.length = 0;
-  world.hazards.length = 0; // počisti stare bankovce
+  world.hazards.length = 0; // počisti stare izstrelke bossov
+  world.fires.length = 0; // in ognjene ovire
 
   playSound("val"); // zvok ob začetku novega vala
 
   // Vsak boss ima svojo glasbo, ostali vali navadno
-  if (n === BOSS_WAVE) switchMusic("boss");
-  else if (n === BOSS2_WAVE) switchMusic("boss2");
-  else switchMusic("normal");
+  const bossKind = bossForWave(n);
+  switchMusic(bossKind ?? "normal");
 
-  if (n === BOSS_WAVE || n === BOSS2_WAVE) {
-    spawnBoss(n);
+  if (bossKind) {
+    spawnBoss(bossKind);
     return; // v tem valu ni drugih sovražnikov
   }
 
@@ -147,9 +163,9 @@ export function spawnWave(n) {
 export function updateEnemy(e, dt) {
   const { player } = world;
 
-  // Drugi boss se zaletava v igralca
-  if (e.kind === "boss2") {
-    updateBoss2(e, dt);
+  // Drugi in tretji boss se zaletavata v igralca
+  if (e.charges) {
+    updateChargingBoss(e, dt);
     return;
   }
 
@@ -213,17 +229,17 @@ export function updateEnemy(e, dt) {
   }
 }
 
-// Preveri stik igralca z nevarnostmi (sovražniki in bankovci) ter uporabi hurtTimer
+// Preveri stik igralca z nevarnostmi (sovražniki, izstrelki bossov in ogenj) ter uporabi hurtTimer
 export function updateEnemies() {
   const { player, enemies, hazards } = world;
 
   // Še vedno teče cooldown po zadnjem zadetku, zato škode ne dodelimo
   if (player.hurtTimer > 0) return;
 
-  // Združi aktivne sovražnike in bankovce bossa v en seznam
-  const dangers = [...enemies, ...hazards];
+  // Združi sovražnike, izstrelke bossov in ognje v en seznam
+  const dangers = [...enemies, ...hazards, ...world.fires];
 
-  // Manjši pravokotnik na sredini igralca: bankovec ali boss2 mora zadeti telo, ne praznega roba slike
+  // Manjši pravokotnik na sredini igralca: izstrelek, ogenj ali zalet mora zadeti telo, ne praznega roba slike
   const body = {
     x: player.x + BOSS_HIT_MARGIN,
     y: player.y + BOSS_HIT_MARGIN,
@@ -233,13 +249,14 @@ export function updateEnemies() {
 
   // Ob prvem prekrivanju z nevarnostjo zmanjšaj HP in nastavi hurtTimer
   for (const danger of dangers) {
-    const hitBox = hazards.includes(danger) || danger.kind === "boss2" ? body : player;
+    const isNormalEnemy = enemies.includes(danger) && !danger.charges;
+    const hitBox = isNormalEnemy ? player : body;
     if (aabbOverlap(hitBox, danger)) {
       player.hp = Math.max(0, player.hp - CONTACT_DAMAGE);
       player.hurtTimer = HURT_COOLDOWN;
       playSound("poskodba"); // zvok, ko igralec izgubi HP
 
-      // Bankovec, ki je zadel igralca, izgine
+      // Izstrelek, ki je zadel igralca, izgine
       const hazardIndex = hazards.indexOf(danger);
       if (hazardIndex !== -1) hazards.splice(hazardIndex, 1);
       break;

@@ -11,6 +11,9 @@ Sem daj slike v formatu **.png** s točno temi imeni (male črke):
 | `izstrelek.png` | izstrelek |
 | `boss1.png` | boss v 5. valu, raztegne se na **170 × 158 px** |
 | `boss2.png` | boss v 10. valu, raztegne se na **90 × 90 px** |
+| `boss3.png` | boss v 15. valu, raztegne se na **100 × 100 px** |
+| `plosca.png` | matična plošča, ki jo strelja boss3 (kvadratna) |
+| `ogenj.png` | ognjena ovira pri tretjem bossu, raztegne se na **70 × 40 px** |
 | `denar.png` | bankovec, ki ga strelja boss (razmerje 2:1) |
 | `heal.png` | healing na tleh (+1 HP), raztegne se na **36 × 36 px** |
 | `ozadje.png` | ozadje, raztegne se čez celo platno (16:9, npr. 1600 × 900) |
