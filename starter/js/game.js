@@ -8,6 +8,7 @@ import { updatePortal } from "./portal.js";
 import { HEAL_INTERVAL } from "./config.js";
 import { draw } from "./render.js";
 import { pauseMusic, playSound, stopSound } from "./sound.js";
+import { saveScore } from "./scores.js";
 
 let lastTime = 0;
 
@@ -62,6 +63,7 @@ function update(dt) {
   // Če je zdravje padlo na 0 ali manj, preklopi v GAME_OVER
   if (world.player.hp <= 0) {
     world.state = "GAME_OVER";
+    saveScore(world.score); // zabeleži rezultat na lestvico
     pauseMusic(); // ustavi glasbo, da se sliši zvok konca
     playSound("konec"); // zvok konca igre (zaigra samo enkrat, ker update v GAME_OVER ne teče)
     return;

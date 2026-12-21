@@ -2,6 +2,30 @@ import { JUMP_DURATION, JUMP_HEIGHT, WALL_TILE_SIZE, walls } from "./config.js";
 import { aabbOverlap } from "./collision.js";
 import { world } from "./world.js";
 import { getImage } from "./images.js";
+import { scores } from "./scores.js";
+
+// Izpiše lestvico najboljših rezultatov; prvi je večji, zlat in se sveti
+function drawScores(ctx, centerX, startY) {
+  ctx.font = "16px monospace";
+  ctx.fillStyle = "#9ca3af";
+  ctx.fillText("NAJBOLJŠI REZULTATI", centerX, startY);
+
+  scores.forEach((score, i) => {
+    if (i === 0) {
+      ctx.save();
+      ctx.shadowColor = "#facc15";
+      ctx.shadowBlur = 25 + Math.sin(performance.now() / 250) * 15; // sij utripa
+      ctx.font = "bold 28px monospace";
+      ctx.fillStyle = "#fde047";
+      ctx.fillText(`1. ${score}`, centerX, startY + 38);
+      ctx.restore(); // ostali napisi so brez sija
+    } else {
+      ctx.font = "18px monospace";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(`${i + 1}. ${score}`, centerX, startY + 42 + i * 26);
+    }
+  });
+}
 
 // Zapolni zid s ploščicami slike, da se slika ne raztegne pri dolgih zidovih
 function drawWallImage(ctx, img, wall) {
@@ -257,22 +281,25 @@ export function draw() {
 
   // Temnejši overlay, končne točke in obvestilo ob koncu igre (GAME_OVER)
   if (state === "GAME_OVER") {
-    ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.8)";
     ctx.fillRect(0, 0, W, H);
 
     ctx.textAlign = "center";
     ctx.font = "36px monospace";
     ctx.fillStyle = "#ef4444";
-    ctx.fillText("GAME OVER", W / 2, H / 2 - 22);
+    ctx.fillText("GAME OVER", W / 2, 85);
 
     // Prikaz končnih točk ob koncu igre
     ctx.font = "20px monospace";
     ctx.fillStyle = "#fde047";
-    ctx.fillText(`KONČNE TOČKE: ${score}`, W / 2, H / 2 + 12);
+    ctx.fillText(`KONČNE TOČKE: ${score}`, W / 2, 120);
+
+    // Lestvica najboljših rezultatov
+    drawScores(ctx, W / 2, 170);
 
     ctx.font = "16px monospace";
     ctx.fillStyle = "#ffffff";
-    ctx.fillText("Pritisni R za ponovni zagon", W / 2, H / 2 + 42);
+    ctx.fillText("Pritisni R za ponovni zagon", W / 2, 385);
     ctx.textAlign = "start";
   }
 }
