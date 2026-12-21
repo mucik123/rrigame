@@ -8,6 +8,7 @@ const IMAGE_FILES = {
   heal: "assets/slike/heal.png", // healing na tleh (+1 HP)
   ozadje: "assets/slike/ozadje.png", // ozadje čez celo platno
   zid: "assets/slike/zid.png", // vzorec zidu (se ponavlja)
+  portal: "assets/slike/portal.png", // portal do naslednjega vala
 };
 
 // Vnaprej naloži vse slike

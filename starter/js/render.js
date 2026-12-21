@@ -42,16 +42,22 @@ export function draw() {
     }
   }
 
-  // Izris portala: vijoličen kvadrat, ki rahlo utripa, s temno sredino
+  // Izris portala, ki rahlo utripa: slika portal.png (če obstaja) ali vijoličen kvadrat
   if (world.portal) {
     const p = world.portal;
     const pulse = Math.sin(performance.now() / 200) * 3; // utripanje za +-3 px
 
-    ctx.fillStyle = "#a855f7";
-    ctx.fillRect(p.x - pulse, p.y - pulse, p.w + pulse * 2, p.h + pulse * 2);
+    const portalImage = getImage("portal");
 
-    ctx.fillStyle = "#3b0764";
-    ctx.fillRect(p.x + 8, p.y + 8, p.w - 16, p.h - 16);
+    if (portalImage) {
+      ctx.drawImage(portalImage, p.x - pulse, p.y - pulse, p.w + pulse * 2, p.h + pulse * 2);
+    } else {
+      ctx.fillStyle = "#a855f7";
+      ctx.fillRect(p.x - pulse, p.y - pulse, p.w + pulse * 2, p.h + pulse * 2);
+
+      ctx.fillStyle = "#3b0764";
+      ctx.fillRect(p.x + 8, p.y + 8, p.w - 16, p.h - 16);
+    }
   }
 
   // Izris healingov na tleh: slika heal.png (če obstaja) ali zelen kvadrat z belim križcem

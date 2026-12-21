@@ -20,9 +20,9 @@ export const POINTS_PER_KILL = 100; // osnovno število točk ob uničenju sovra
 export const ENEMY_SIZE = 32; // velikost sovražnika v pikslih (širina in višina)
 export const ENEMY_BASE_COUNT = 2; // osnovno število sovražnikov pred prištevanjem številke vala
 
-export const PORTAL_SIZE = 40; // velikost portala za naslednji val (širina in višina v px)
+export const PORTAL_SIZE = 56; // velikost portala za naslednji val (širina in višina v px)
 
-export const HEAL_SIZE = 18; // velikost healinga na tleh (širina in višina v px)
+export const HEAL_SIZE = 36; // velikost healinga na tleh (širina in višina v px)
 export const HEAL_INTERVAL = 15; // na koliko sekund se pojavi nov healing
 export const HEAL_MAX = 1; // največ healingov hkrati na tleh
 export const HEAL_AMOUNT = 1; // koliko HP doda en healing

@@ -23,7 +23,23 @@ function mouseOnCanvas(e) {
   world.mouse.y = (e.clientY - rect.top) * scaleY;
 }
 
+// Vklopi ali izklopi celozaslonski način (cel <main>, da je platno lahko na sredini)
+function toggleFullscreen() {
+  if (document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+  } else {
+    document.querySelector("main").requestFullscreen().catch(() => {});
+  }
+}
+
 window.addEventListener("keydown", (e) => {
+  // F11: celozaslonska igra namesto običajnega celozaslonskega brskalnika
+  if (e.key === "F11") {
+    e.preventDefault();
+    if (!e.repeat) toggleFullscreen();
+    return;
+  }
+
   const k = mapKey(e);
 
   // Ponovni zagon igre s tipko r / R (brez ponavljanja ob držanju tipke)

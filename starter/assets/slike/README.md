@@ -9,9 +9,10 @@ Sem daj slike v formatu **.png** s točno temi imeni (male črke):
 | `runner.png` | runner (hiter, 1 HP) |
 | `jumper.png` | skakač (od 5. vala, skače čez zidove) |
 | `izstrelek.png` | izstrelek |
-| `heal.png` | healing na tleh (+1 HP), raztegne se na **18 × 18 px** |
+| `heal.png` | healing na tleh (+1 HP), raztegne se na **36 × 36 px** |
 | `ozadje.png` | ozadje, raztegne se čez celo platno (16:9, npr. 1600 × 900) |
 | `zid.png` | vzorec zidu, kvadraten, ponavlja se v ploščicah 40 × 40 px |
+| `portal.png` | portal do naslednjega vala, raztegne se na **56 × 56 px** |
 
 - Igralec in sovražniki se raztegnejo na **32 × 32 px**, zato naj bo slika kvadratna (npr. 32×32 ali 64×64).
 - Izstrelek se raztegne na **15 × 15 px** in se obrne v smer leta, zato naj slika **kaže v desno** (→).

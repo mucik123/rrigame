@@ -59,3 +59,22 @@ kbd {
   border-radius: 6px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
+
+/* Celozaslonski način (F11): vidno je samo platno na sredini zaslona */
+main:fullscreen {
+  justify-content: center;
+  padding: 0;
+  background: #000;
+}
+
+main:fullscreen h1,
+main:fullscreen .hint {
+  display: none;
+}
+
+main:fullscreen #game {
+  /* Največja velikost, ki gre na zaslon v razmerju 16:9 */
+  width: min(100vw, calc(100vh * 16 / 9));
+  border: none;
+  border-radius: 0;
+}
