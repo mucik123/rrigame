@@ -9,6 +9,7 @@ import { HEAL_INTERVAL } from "./config.js";
 import { draw } from "./render.js";
 import { pauseMusic, playSound, stopSound } from "./sound.js";
 import { saveScore } from "./scores.js";
+import { updateDistances } from "./pathfinding.js";
 
 let lastTime = 0;
 
@@ -49,7 +50,10 @@ function update(dt) {
   // Pojavljanje in pobiranje healingov (+1 HP)
   updateHeals(dt);
 
-  // Premakni vsakega sovražnika proti igralcu (seek) med stanjem PLAYING
+  // Izračunaj poti okoli zidov do igralca
+  updateDistances();
+
+  // Premakni vsakega sovražnika proti igralcu med stanjem PLAYING
   for (const enemy of world.enemies) {
     updateEnemy(enemy, dt);
   }

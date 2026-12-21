@@ -13,6 +13,7 @@ import { aabbOverlap, moveWithWalls } from "./collision.js";
 import { world } from "./world.js";
 import { generateWalls } from "./walls.js";
 import { playSound } from "./sound.js";
+import { getTarget } from "./pathfinding.js";
 
 // Poišče veljavno pozicijo na robu platna, ki se ne prekriva z igralcem ali zidovi
 function findEdgeSpawnPosition(w, h) {
@@ -99,18 +100,21 @@ export function spawnWave(n) {
   }
 }
 
-// Premakne posameznega sovražnika e proti središču igralca (seek) in upošteva zidove
+// Premakne posameznega sovražnika e proti igralcu; walker in runner gresta okoli zidov
 export function updateEnemy(e, dt) {
   const { player } = world;
 
-  // Vektor od središča sovražnika do središča igralca
+  // Skakač gre naravnost proti igralcu (zid preskoči), ostali po poti okoli zidov
+  const target = e.canJump
+    ? { x: player.x + player.w / 2, y: player.y + player.h / 2 }
+    : getTarget(e);
+
+  // Vektor od središča sovražnika do cilja
   const enemyCenterX = e.x + e.w / 2;
   const enemyCenterY = e.y + e.h / 2;
-  const playerCenterX = player.x + player.w / 2;
-  const playerCenterY = player.y + player.h / 2;
 
-  const dx = playerCenterX - enemyCenterX;
-  const dy = playerCenterY - enemyCenterY;
+  const dx = target.x - enemyCenterX;
+  const dy = target.y - enemyCenterY;
   const dist = Math.hypot(dx, dy);
 
   // Odštevanje cooldowna za skok (samo pri skakačih)
@@ -132,7 +136,7 @@ export function updateEnemy(e, dt) {
       const oldX = e.x;
       const oldY = e.y;
 
-      // Premik gre skozi moveWithWalls (brez pathfindinga — ob zidu se ustavi)
+      // Premik gre skozi moveWithWalls (ob zidu se ustavi)
       moveWithWalls(e, moveX, moveY, walls);
 
       // Če ga je zid ustavil (ni prišel tja, kamor je hotel), skakač skoči
