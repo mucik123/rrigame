@@ -187,6 +187,18 @@ export function draw() {
     }
     const ey = enemy.y - enemyLift;
 
+    // Drugi boss med merjenjem z rdečo črto pokaže, kam se bo zaletel
+    if (enemy.kind === "boss2" && enemy.phase === "AIM") {
+      const cx = enemy.x + enemy.w / 2;
+      const cy = enemy.y + enemy.h / 2;
+      ctx.strokeStyle = "rgba(239, 68, 68, 0.45)";
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(enemy.angle) * 1000, cy + Math.sin(enemy.angle) * 1000);
+      ctx.stroke();
+    }
+
     // Slika za ta tip sovražnika (walker.png, runner.png, jumper.png), če obstaja
     const enemyImage = getImage(enemy.kind);
 
@@ -261,6 +273,21 @@ export function draw() {
     // Oči so postavljene glede na velikost igralca, da ostanejo na pravem mestu
     ctx.fillRect(player.x + player.w * 0.25, py + player.h * 0.25, 6, 6);
     ctx.fillRect(player.x + player.w * 0.6, py + player.h * 0.25, 6, 6);
+  }
+
+  // Izris bankovcev bossa: slika denar.png (če obstaja) ali zelen pravokotnik, obrnjen v smer leta
+  const moneyImage = getImage("denar");
+  for (const m of world.hazards) {
+    ctx.save();
+    ctx.translate(m.x + m.w / 2, m.y + m.h / 2); // premik v središče bankovca
+    ctx.rotate(Math.atan2(m.vy, m.vx));
+    if (moneyImage) {
+      ctx.drawImage(moneyImage, -m.w, -m.h / 2, m.w * 2, m.h); // bankovec je 2x širši kot visok
+    } else {
+      ctx.fillStyle = "#22c55e";
+      ctx.fillRect(-m.w, -m.h / 2, m.w * 2, m.h);
+    }
+    ctx.restore();
   }
 
   // Izris vseh aktivnih izstrelkov: slika (če obstaja) ali rumen kvadratek

@@ -10,6 +10,7 @@ import { draw } from "./render.js";
 import { pauseMusic, playSound, stopSound } from "./sound.js";
 import { saveScore } from "./scores.js";
 import { updateDistances } from "./pathfinding.js";
+import { updateHazards } from "./boss.js";
 
 let lastTime = 0;
 
@@ -57,6 +58,9 @@ function update(dt) {
   for (const enemy of world.enemies) {
     updateEnemy(enemy, dt);
   }
+
+  // Premakni bankovce, ki jih je izstrelil boss
+  updateHazards(dt);
 
   // Preveri trke z nevarnostmi in uporabi hurtTimer cooldown
   updateEnemies();

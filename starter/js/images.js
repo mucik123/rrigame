@@ -3,7 +3,10 @@ const IMAGE_FILES = {
   igralec: "assets/slike/igralec.png", // igralec
   walker: "assets/slike/walker.png", // počasen sovražnik z 2 HP
   runner: "assets/slike/runner.png", // hiter sovražnik
-  jumper: "assets/slike/jumper.png", // skakač (od 5. vala)
+  jumper: "assets/slike/jumper.png", // skakač (od 6. vala)
+  boss: "assets/slike/boss1.png", // boss v 5. valu
+  boss2: "assets/slike/boss2.png", // boss v 10. valu
+  denar: "assets/slike/denar.png", // bankovec, ki ga strelja boss
   izstrelek: "assets/slike/izstrelek.png", // izstrelek (slika naj kaže v desno)
   heal: "assets/slike/heal.png", // healing na tleh (+1 HP)
   ozadje: "assets/slike/ozadje.png", // ozadje čez celo platno

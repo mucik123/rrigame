@@ -32,6 +32,7 @@ export const world = {
   // Seznam aktivnih sovražnikov na platnu (napolni ga spawnWave)
   enemies: [],
   bullets: [], // aktivni projektili na platnu
+  hazards: [], // bankovci, ki jih strelja boss
   shotTimer: 0, // čas do naslednjega dovoljenega strela (cooldown)
   portal: null, // portal do naslednjega vala (null = ni portala)
   heals: [], // healingi, ki ležijo na tleh

@@ -49,10 +49,40 @@ export const KINDS = {
     points: 200, // več točk, ker je težji nasprotnik
     canJump: true, // ko ga ustavi zid, skoči čezenj
   },
+  boss: {
+    speed: 0, // boss stoji pri miru
+    hp: 50, // toliko zadetkov zdrži
+    color: "#facc15", // barva, če slike boss1.png ni
+    points: 2000, // točke za premaganega bossa
+  },
+  boss2: {
+    speed: 620, // hitrost zaleta v px/s (igralec teče 320)
+    hp: 60, // toliko zadetkov zdrži
+    color: "#38bdf8", // barva, če slike boss2.png ni
+    points: 4000, // točke za premaganega bossa
+  },
 };
 
-export const JUMPER_FROM_WAVE = 5; // od katerega vala naprej se pojavljajo skakači (trikotniki)
+export const JUMPER_FROM_WAVE = 6; // od katerega vala naprej se pojavljajo skakači (trikotniki)
 export const ENEMY_JUMP_COOLDOWN = 2; // koliko sekund mora skakač čakati med skoki
+
+export const BOSS2_WAVE = 10; // v katerem valu pride drugi boss (sam, brez zidov)
+export const BOSS2_SIZE = 90; // velikost drugega bossa v px (širina in višina)
+export const BOSS2_AIM_TIME = 0.9; // koliko sekund meri pred zaletom (takrat se umakni)
+export const BOSS2_FAST_AIM_TIME = 0.55; // koliko sekund meri, ko ima manj kot pol HP
+export const BOSS2_LOCK_TIME = 0.25; // zadnji del merjenja, ko smeri ne spreminja več
+export const BOSS2_REST_TIME = 1; // koliko sekund počiva po zaletu
+
+export const BOSS_WAVE = 5; // v katerem valu pride prvi boss (sam, brez zidov)
+export const BOSS_W = 170; // širina bossa v px
+export const BOSS_H = 158; // višina bossa v px
+export const BOSS_SHOT_DELAY = 1.3; // koliko sekund med napadi bossa
+export const BOSS_FAST_DELAY = 0.85; // koliko sekund med napadi, ko ima manj kot pol HP
+export const BOSS_BULLET_SPEED = 190; // hitrost bankovca v px/s
+export const BOSS_BULLET_SIZE = 18; // velikost območja, kjer bankovec zadene igralca
+export const BOSS_HIT_MARGIN = 10; // za koliko px je igralec "manjši" pri zadetku z bankovcem (lažje izmikanje)
+export const BOSS_FAN_ANGLE = 0.35; // kot med tremi bankovci v radianih (približno 20 stopinj)
+export const BOSS_RING_COUNT = 14; // koliko bankovcev poleti v krogu na vse strani
 
 export const WALL_MIN_THICKNESS = 20; // najtanjši zid v px
 export const WALL_MAX_THICKNESS = 40; // najdebelejši zid v px

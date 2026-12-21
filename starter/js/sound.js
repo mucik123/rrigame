@@ -40,10 +40,31 @@ export function stopSound(name) {
   }
 }
 
-// Glasba v ozadju: ena datoteka, ki se ponavlja čez celo igro
-const music = new Audio("assets/zvoki/glasba.mp3");
-music.loop = true; // ko se konča, se začne znova
-music.volume = 0.15; // tišja od ostalih zvokov, da jih ne preglasi
+// Glasba v ozadju: navadna in posebna za vsakega bossa
+const tracks = {
+  normal: new Audio("assets/zvoki/glasba.mp3"),
+  boss: new Audio("assets/zvoki/bossglasba.mp3"), // prvi boss (5. val)
+  boss2: new Audio("assets/zvoki/boss2glasba.mp3"), // drugi boss (10. val)
+};
+for (const name in tracks) {
+  tracks[name].loop = true; // ko se konča, se začne znova
+  tracks[name].volume = 0.15; // tišja od ostalih zvokov, da jih ne preglasi
+}
+
+let music = tracks.normal; // glasba, ki je trenutno izbrana
+
+// Zamenja glasbo ob začetku vala; name je "normal", "boss" ali "boss2"
+export function switchMusic(name) {
+  let next = tracks[name];
+  if (next.error) next = tracks.boss; // če datoteke ni, vzemi glasbo prvega bossa
+  if (next.error) next = tracks.normal; // če tudi te ni, vzemi navadno
+  if (next === music) return;
+
+  music.pause();
+  music = next;
+  music.currentTime = 0; // nova glasba se začne od začetka
+  startMusic();
+}
 
 // Zažene glasbo ali jo nadaljuje, kjer se je ustavila
 export function startMusic() {

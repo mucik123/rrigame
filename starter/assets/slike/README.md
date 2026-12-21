@@ -7,8 +7,11 @@ Sem daj slike v formatu **.png** s točno temi imeni (male črke):
 | `igralec.png` | igralec |
 | `walker.png` | walker (počasen, 2 HP) |
 | `runner.png` | runner (hiter, 1 HP) |
-| `jumper.png` | skakač (od 5. vala, skače čez zidove) |
+| `jumper.png` | skakač (od 6. vala, skače čez zidove) |
 | `izstrelek.png` | izstrelek |
+| `boss1.png` | boss v 5. valu, raztegne se na **170 × 158 px** |
+| `boss2.png` | boss v 10. valu, raztegne se na **90 × 90 px** |
+| `denar.png` | bankovec, ki ga strelja boss (razmerje 2:1) |
 | `heal.png` | healing na tleh (+1 HP), raztegne se na **36 × 36 px** |
 | `ozadje.png` | ozadje, raztegne se čez celo platno (16:9, npr. 1600 × 900) |
 | `zid.png` | vzorec zidu, kvadraten, ponavlja se v ploščicah 40 × 40 px |

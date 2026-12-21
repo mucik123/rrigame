@@ -1,4 +1,12 @@
 import {
+  BOSS2_AIM_TIME,
+  BOSS2_SIZE,
+  BOSS2_WAVE,
+  BOSS_H,
+  BOSS_HIT_MARGIN,
+  BOSS_SHOT_DELAY,
+  BOSS_W,
+  BOSS_WAVE,
   CONTACT_DAMAGE,
   ENEMY_BASE_COUNT,
   ENEMY_JUMP_COOLDOWN,
@@ -12,8 +20,9 @@ import {
 import { aabbOverlap, moveWithWalls } from "./collision.js";
 import { world } from "./world.js";
 import { generateWalls } from "./walls.js";
-import { playSound } from "./sound.js";
+import { playSound, switchMusic } from "./sound.js";
 import { getTarget } from "./pathfinding.js";
+import { updateBoss, updateBoss2 } from "./boss.js";
 
 // Poišče veljavno pozicijo na robu platna, ki se ne prekriva z igralcem ali zidovi
 function findEdgeSpawnPosition(w, h) {
@@ -59,50 +68,96 @@ function findEdgeSpawnPosition(w, h) {
   return { x: 0, y: 0 };
 }
 
-// Nastavi številko vala n in napolni world.enemies (val 1: walkerji, val 2+: walker + runner)
+// Doda sovražnika izbranega tipa (ključ iz KINDS) na dano mesto
+function addEnemy(kindKey, x, y, w, h) {
+  const spec = KINDS[kindKey];
+  world.enemies.push({
+    x,
+    y,
+    w,
+    h,
+    kind: kindKey, // tip sovražnika se ne spreminja med igro
+    speed: spec.speed,
+    hp: spec.hp,
+    maxHp: spec.hp, // shranimo maxHp za izris HP palice, ko je maxHp > 1
+    color: spec.color,
+    points: spec.points,
+    canJump: spec.canJump === true, // samo skakač ima to sposobnost
+    jumpTimer: 0, // > 0 pomeni, da je sovražnik v zraku
+    jumpCooldown: 0, // čas do naslednjega skoka
+    shotTimer: BOSS_SHOT_DELAY, // čas do naslednjega strela (samo boss)
+    shotCount: 0, // koliko napadov je že naredil (samo boss)
+    phase: "AIM", // kaj trenutno dela (samo boss2): AIM, DASH ali REST
+    phaseTimer: BOSS2_AIM_TIME, // čas do konca faze (samo boss2)
+    angle: 0, // smer zaleta v radianih (samo boss2)
+  });
+}
+
+// Začne val z bossom: brez zidov, boss zgoraj na sredini, igralec spodaj
+function spawnBoss(n) {
+  const { W, H, player } = world;
+  walls.length = 0;
+  player.x = W / 2 - player.w / 2;
+  player.y = H - player.h - 40;
+
+  if (n === BOSS_WAVE) {
+    addEnemy("boss", W / 2 - BOSS_W / 2, 60, BOSS_W, BOSS_H);
+  } else {
+    addEnemy("boss2", W / 2 - BOSS2_SIZE / 2, 60, BOSS2_SIZE, BOSS2_SIZE);
+  }
+}
+
+// Nastavi številko vala n in napolni world.enemies (val 1: walkerji, val 2+: walker + runner, val 5 in 10: boss)
 export function spawnWave(n) {
   const { enemies } = world;
   world.wave = n;
   enemies.length = 0;
+  world.hazards.length = 0; // počisti stare bankovce
+
+  playSound("val"); // zvok ob začetku novega vala
+
+  // Vsak boss ima svojo glasbo, ostali vali navadno
+  if (n === BOSS_WAVE) switchMusic("boss");
+  else if (n === BOSS2_WAVE) switchMusic("boss2");
+  else switchMusic("normal");
+
+  if (n === BOSS_WAVE || n === BOSS2_WAVE) {
+    spawnBoss(n);
+    return; // v tem valu ni drugih sovražnikov
+  }
 
   // Vsak val dobi nove naključne zidove (pred sovražniki, da se ne pojavijo v zidu)
   generateWalls();
 
-  playSound("val"); // zvok ob začetku novega vala
-
   const count = ENEMY_BASE_COUNT + n;
   for (let i = 0; i < count; i++) {
-    // Izbira tipa: od 5. vala vsak tretji je skakač, od 2. vala vsak drugi runner, ostali walker
+    // Izbira tipa: od 6. vala vsak tretji je skakač, od 2. vala vsak drugi runner, ostali walker
     let kindKey = "walker";
     if (n >= JUMPER_FROM_WAVE && i % 3 === 2) {
       kindKey = "jumper";
     } else if (n >= 2 && i % 2 === 1) {
       kindKey = "runner";
     }
-    const spec = KINDS[kindKey];
     const pos = findEdgeSpawnPosition(ENEMY_SIZE, ENEMY_SIZE);
-
-    enemies.push({
-      x: pos.x,
-      y: pos.y,
-      w: ENEMY_SIZE,
-      h: ENEMY_SIZE,
-      kind: kindKey, // tip sovražnika se ne spreminja med igro
-      speed: spec.speed,
-      hp: spec.hp,
-      maxHp: spec.hp, // shranimo maxHp za izris HP palice, ko je maxHp > 1
-      color: spec.color,
-      points: spec.points,
-      canJump: spec.canJump === true, // samo skakač ima to sposobnost
-      jumpTimer: 0, // > 0 pomeni, da je sovražnik v zraku
-      jumpCooldown: 0, // čas do naslednjega skoka
-    });
+    addEnemy(kindKey, pos.x, pos.y, ENEMY_SIZE, ENEMY_SIZE);
   }
 }
 
 // Premakne posameznega sovražnika e proti igralcu; walker in runner gresta okoli zidov
 export function updateEnemy(e, dt) {
   const { player } = world;
+
+  // Drugi boss se zaletava v igralca
+  if (e.kind === "boss2") {
+    updateBoss2(e, dt);
+    return;
+  }
+
+  // Prvi boss se ne premika, samo strelja
+  if (e.kind === "boss") {
+    updateBoss(e, dt);
+    return;
+  }
 
   // Skakač gre naravnost proti igralcu (zid preskoči), ostali po poti okoli zidov
   const target = e.canJump
@@ -158,24 +213,35 @@ export function updateEnemy(e, dt) {
   }
 }
 
-// Preveri stik igralca z nevarnostmi (seznam enemies in opcijski hazards) ter uporabi hurtTimer
+// Preveri stik igralca z nevarnostmi (sovražniki in bankovci) ter uporabi hurtTimer
 export function updateEnemies() {
   const { player, enemies, hazards } = world;
 
   // Še vedno teče cooldown po zadnjem zadetku, zato škode ne dodelimo
   if (player.hurtTimer > 0) return;
 
-  // Združi aktivne sovražnike in morebitne dodatne cone nevarnosti (če obstajajo)
-  const dangers = [];
-  if (Array.isArray(enemies)) dangers.push(...enemies);
-  if (Array.isArray(hazards)) dangers.push(...hazards);
+  // Združi aktivne sovražnike in bankovce bossa v en seznam
+  const dangers = [...enemies, ...hazards];
+
+  // Manjši pravokotnik na sredini igralca: bankovec ali boss2 mora zadeti telo, ne praznega roba slike
+  const body = {
+    x: player.x + BOSS_HIT_MARGIN,
+    y: player.y + BOSS_HIT_MARGIN,
+    w: player.w - BOSS_HIT_MARGIN * 2,
+    h: player.h - BOSS_HIT_MARGIN * 2,
+  };
 
   // Ob prvem prekrivanju z nevarnostjo zmanjšaj HP in nastavi hurtTimer
   for (const danger of dangers) {
-    if (aabbOverlap(player, danger)) {
+    const hitBox = hazards.includes(danger) || danger.kind === "boss2" ? body : player;
+    if (aabbOverlap(hitBox, danger)) {
       player.hp = Math.max(0, player.hp - CONTACT_DAMAGE);
       player.hurtTimer = HURT_COOLDOWN;
       playSound("poskodba"); // zvok, ko igralec izgubi HP
+
+      // Bankovec, ki je zadel igralca, izgine
+      const hazardIndex = hazards.indexOf(danger);
+      if (hazardIndex !== -1) hazards.splice(hazardIndex, 1);
       break;
     }
   }
