@@ -83,6 +83,9 @@ export const JUMPER_FROM_WAVE = 6; // od katerega vala naprej se pojavljajo skak
 export const ENEMY_JUMP_COOLDOWN = 2; // koliko sekund mora skakač čakati med skoki
 
 export const BOSS3_WAVE = 15; // v katerem valu pride tretji boss (ognjene ovire namesto zidov)
+// Po 15. valu se bossi ponavljajo (20 = boss iz 5, 25 = iz 10, 30 = iz 15 ...)
+export const BOSS_CYCLE = 15; // na koliko valov se ponovi isti boss
+export const BOSS_LEVEL_MULT = 1.5; // vsak krog: boss ima toliko krat več HP in toliko krat hitreje napada
 export const BOSS3_SIZE = 100; // velikost tretjega bossa v px (širina in višina)
 export const FIRE_COUNT = 4; // koliko ognjenih ovir je v valu s tretjim bossom
 export const FIRE_W = 70; // širina ognja v px

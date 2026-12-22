@@ -54,8 +54,9 @@ export function updateBoss(boss, dt) {
     throwFan(boss, 3, "denar");
   }
 
-  // Ko ima boss manj kot pol HP, strelja hitreje
-  boss.shotTimer = boss.hp < boss.maxHp / 2 ? BOSS_FAST_DELAY : BOSS_SHOT_DELAY;
+  // Ko ima boss manj kot pol HP, strelja hitreje; v višjih krogih (rage > 1) še hitreje
+  const delay = boss.hp < boss.maxHp / 2 ? BOSS_FAST_DELAY : BOSS_SHOT_DELAY;
+  boss.shotTimer = delay / boss.rage;
 }
 
 // Boss2 in boss3 se zaletavata v igralca. Ponavljata tri faze: AIM (meri) -> DASH (zalet) -> REST (počiva)
@@ -63,9 +64,12 @@ export function updateChargingBoss(boss, dt) {
   const { player, W, H } = world;
   boss.phaseTimer -= dt;
 
+  // Čas počitka; v višjih krogih (rage > 1) počiva krajši čas
+  const restTime = BOSS2_REST_TIME / boss.rage;
+
   if (boss.phase === "AIM") {
     // Med merjenjem sledi igralcu, tik pred zaletom pa smer zaklene, da se lahko umakneš
-    if (boss.phaseTimer > BOSS2_LOCK_TIME) {
+    if (boss.phaseTimer > BOSS2_LOCK_TIME / boss.rage) {
       const dx = player.x + player.w / 2 - (boss.x + boss.w / 2);
       const dy = player.y + player.h / 2 - (boss.y + boss.h / 2);
       boss.angle = Math.atan2(dy, dx);
@@ -84,17 +88,18 @@ export function updateChargingBoss(boss, dt) {
       boss.y = clampedY;
       boss.phase = "REST";
       boss.spin = 0; // po zaletu spet stoji pokonci
-      boss.phaseTimer = BOSS2_REST_TIME;
+      boss.phaseTimer = restTime;
       boss.hasThrown = false;
     }
-  } else if (boss.kind === "boss3" && !boss.hasThrown && boss.phaseTimer <= BOSS2_REST_TIME / 2) {
+  } else if (boss.kind === "boss3" && !boss.hasThrown && boss.phaseTimer <= restTime / 2) {
     // Boss3 sredi počitka vrže matične plošče: 3, pod polovico HP pa 5
     throwFan(boss, boss.hp < boss.maxHp / 2 ? 5 : 3, "plosca");
     boss.hasThrown = true;
   } else if (boss.phaseTimer <= 0) {
-    // Konec počitka: spet začne meriti (hitreje, če ima manj kot pol HP)
+    // Konec počitka: spet začne meriti (hitreje, če ima manj kot pol HP, in v višjih krogih)
     boss.phase = "AIM";
-    boss.phaseTimer = boss.hp < boss.maxHp / 2 ? BOSS2_FAST_AIM_TIME : BOSS2_AIM_TIME;
+    const aimTime = boss.hp < boss.maxHp / 2 ? BOSS2_FAST_AIM_TIME : BOSS2_AIM_TIME;
+    boss.phaseTimer = aimTime / boss.rage;
   }
 }
 

@@ -5,7 +5,9 @@ import {
   BOSS3_SIZE,
   BOSS3_WAVE,
   BOSS_H,
+  BOSS_CYCLE,
   BOSS_HIT_MARGIN,
+  BOSS_LEVEL_MULT,
   BOSS_SHOT_DELAY,
   BOSS_W,
   BOSS_WAVE,
@@ -96,19 +98,22 @@ function addEnemy(kindKey, x, y, w, h) {
     spin: 0, // zasuk slike med zaletom v radianih (boss2 in boss3)
     angle: 0, // smer zaleta v radianih (boss2 in boss3)
     hasThrown: false, // ali je v tem počitku že vrgel matične plošče (samo boss3)
+    rage: 1, // kolikokrat hitreje napada (samo boss; 1 = navadno, raste z vsakim krogom)
   });
 }
 
 // Vrne tip bossa za val n ali null, če v tem valu ni bossa
 function bossForWave(n) {
-  if (n === BOSS_WAVE) return "boss";
-  if (n === BOSS2_WAVE) return "boss2";
-  if (n === BOSS3_WAVE) return "boss3";
+  // Val prevedemo v prvi krog: 20 -> 5, 25 -> 10, 30 -> 15, 35 -> 5 ...
+  const w = ((n - 1) % BOSS_CYCLE) + 1;
+  if (w === BOSS_WAVE) return "boss";
+  if (w === BOSS2_WAVE) return "boss2";
+  if (w === BOSS3_WAVE) return "boss3";
   return null;
 }
 
 // Začne val z bossom: brez zidov, boss zgoraj na sredini, igralec spodaj
-function spawnBoss(kind) {
+function spawnBoss(kind, n) {
   const { W, H, player } = world;
   walls.length = 0;
   player.x = W / 2 - player.w / 2;
@@ -122,9 +127,21 @@ function spawnBoss(kind) {
     addEnemy("boss3", W / 2 - BOSS3_SIZE / 2, 60, BOSS3_SIZE, BOSS3_SIZE);
     spawnFires(); // tretji boss ima na mapi še ognjene ovire
   }
+
+  // Krog bossa: 0 za vale 5-15, 1 za 20-30, 2 za 35-45 ...
+  const level = Math.floor((n - 1) / BOSS_CYCLE);
+  const mult = BOSS_LEVEL_MULT ** level; // 1, 1.5, 2.25 ...
+
+  // Vsak krog ima boss več HP in hitreje napada
+  const boss = world.enemies[0];
+  boss.hp = Math.round(boss.hp * mult);
+  boss.maxHp = boss.hp;
+  boss.rage = mult;
+  boss.shotTimer /= mult;
+  boss.phaseTimer /= mult;
 }
 
-// Nastavi številko vala n in napolni world.enemies (val 1: walkerji, val 2+: walker + runner, val 5, 10 in 15: boss)
+// Nastavi številko vala n in napolni world.enemies (val 1: walkerji, val 2+: walker + runner, vsak 5. val: boss)
 export function spawnWave(n) {
   const { enemies } = world;
   world.wave = n;
@@ -139,7 +156,7 @@ export function spawnWave(n) {
   switchMusic(bossKind ?? "normal");
 
   if (bossKind) {
-    spawnBoss(bossKind);
+    spawnBoss(bossKind, n);
     return; // v tem valu ni drugih sovražnikov
   }
 
