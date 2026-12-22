@@ -1,5 +1,8 @@
 import {
   PLAYER_SIZE,
+  PORTAL_SIZE,
+  PORTAL_X,
+  PORTAL_Y,
   WALL_MAX_COUNT,
   WALL_MAX_LENGTH,
   WALL_MAX_THICKNESS,
@@ -32,6 +35,9 @@ export function generateWalls() {
 
   const count = randomInt(WALL_MIN_COUNT, WALL_MAX_COUNT);
 
+  // Mesto, kjer se pojavi portal; tja ne sme priti zid
+  const portalSpot = { x: PORTAL_X, y: PORTAL_Y, w: PORTAL_SIZE, h: PORTAL_SIZE };
+
   // Poskušaj postavljati zidove, dokler jih ni dovolj (ali zmanjka poskusov)
   for (let attempt = 0; attempt < 200 && walls.length < count; attempt++) {
     // Naključno izberi vodoraven ali navpičen zid
@@ -49,11 +55,12 @@ export function generateWalls() {
       h,
     };
 
-    // Zid ne sme biti na igralcu ali preblizu drugega zidu
+    // Zid ne sme biti na igralcu, na mestu portala ali preblizu drugega zidu
     const nearPlayer = aabbOverlap(grow(wall, GAP), player);
+    const nearPortal = aabbOverlap(grow(wall, GAP), portalSpot);
     const nearWall = walls.some((other) => aabbOverlap(grow(wall, GAP), other));
 
-    if (!nearPlayer && !nearWall) {
+    if (!nearPlayer && !nearPortal && !nearWall) {
       walls.push(wall);
     }
   }

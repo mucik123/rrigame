@@ -1,34 +1,16 @@
-import { PORTAL_SIZE, walls } from "./config.js";
+import { PORTAL_SIZE, PORTAL_X, PORTAL_Y } from "./config.js";
 import { aabbOverlap } from "./collision.js";
 import { spawnWave } from "./enemies.js";
 import { world } from "./world.js";
 
-// Postavi portal na naključno prosto mesto, ne v zid in ne preblizu igralca
+// Postavi portal vedno na isto točko blizu sredine (tam generateWalls nikoli ne postavi zidu)
 function spawnPortal() {
-  const { W, H, player } = world;
-  let portal = null;
-
-  // Desni zgornji kot, kjer je HUD (tam se portal ne bi videl)
-  const hudArea = { x: W - 190, y: 0, w: 190, h: 110 };
-
-  for (let attempt = 0; attempt < 40; attempt++) {
-    portal = {
-      x: Math.random() * (W - PORTAL_SIZE),
-      y: Math.random() * (H - PORTAL_SIZE),
-      w: PORTAL_SIZE,
-      h: PORTAL_SIZE,
-    };
-
-    const hitsWall = walls.some((wall) => aabbOverlap(portal, wall));
-    // Razdalja med portalom in igralcem, da portal ni takoj pod igralcem
-    const dist = Math.hypot(portal.x - player.x, portal.y - player.y);
-
-    const underHud = aabbOverlap(portal, hudArea);
-
-    if (!hitsWall && !underHud && dist > 150) break;
-  }
-
-  world.portal = portal;
+  world.portal = {
+    x: PORTAL_X,
+    y: PORTAL_Y,
+    w: PORTAL_SIZE,
+    h: PORTAL_SIZE,
+  };
 }
 
 // Ko je val počiščen, se pojavi portal; ko gre igralec vanj, se začne naslednji val

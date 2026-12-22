@@ -10,6 +10,7 @@ function spawnHeal() {
   // Poskusi nekaj naključnih mest, dokler ne najdeš prostega
   for (let attempt = 0; attempt < 30; attempt++) {
     const heal = {
+      // da healing ne gleda čez rob platna, od širine in višine odštej HEAL_SIZE
       x: Math.random() * (W - HEAL_SIZE),
       y: Math.random() * (H - HEAL_SIZE),
       w: HEAL_SIZE,

@@ -22,6 +22,9 @@ export const ENEMY_SIZE = 32; // velikost sovražnika v pikslih (širina in viš
 export const ENEMY_BASE_COUNT = 2; // osnovno število sovražnikov pred prištevanjem številke vala
 
 export const PORTAL_SIZE = 56; // velikost portala za naslednji val (širina in višina v px)
+// Stalna točka portala: vodoravno na sredini, malo nad sredino (da ni na začetni poziciji igralca)
+export const PORTAL_X = GAME_W / 2 - PORTAL_SIZE / 2;
+export const PORTAL_Y = GAME_H / 2 - PORTAL_SIZE / 2 - 100;
 
 export const HEAL_SIZE = 36; // velikost healinga na tleh (širina in višina v px)
 export const HEAL_INTERVAL = 15; // na koliko sekund se pojavi nov healing

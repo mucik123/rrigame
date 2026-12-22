@@ -1,81 +1,101 @@
-# Starter — teden 1
+# MARKO JACK VS DIGITALCI
 
-Minimalna igriva osnova za **P16 Razvoj računalniških iger**.
+Top-down survival strelska igra, narejena za predmet **P16 Razvoj računalniških iger**.
+Napisana je v čistem JavaScriptu (HTML5 Canvas, ES moduli), brez knjižnic.
 
-## Kaj že dela
-
-- Temno platno (Canvas), centrirano na strani
-- Modri pravokotnik = igralec
-- Premikanje: **W A S D**
-- Game loop z `requestAnimationFrame` in delta time
-- Igralec ne gre čez rob platna
+Si Marko Jack in v ringu se boriš proti valom sovražnikov. Vsak val je težji od prejšnjega,
+v 5., 10. in 15. valu pa te čaka boss. Preživi čim dlje in zberi čim več točk.
 
 ## Zagon
 
-Iz mape `starter/`:
+Igra uporablja ES module (`type="module"`), zato je ni mogoče odpreti z dvoklikom na `index.html` (`file://`).
+Potrebuješ lokalni strežnik. Iz mape `starter/` zaženi enega od teh:
 
 ```bash
-python3 -m http.server 8080
+npx http-server -p 8080
+# ali
+npx serve .
 ```
 
-Odpri brskalnik: [http://localhost:8080](http://localhost:8080)
+Lahko pa uporabiš razširitev **Live Server** v VS Code.
 
-(Druge možnosti: VS Code Live Server, `npx serve .` …)
+Nato odpri naslov, ki ga izpiše strežnik (npr. http://localhost:8080), in pritisni **ENTER**.
 
-## Datoteke
+## Kontrole
 
-| Datoteka | Namen |
-|----------|--------|
-| `index.html` | stran + canvas |
-| `style.css` | centiranje, temno ozadje |
-| `game.js` | logika igre |
-| `assets/` | prazno v tednu 1; sprite/zvok v **projektni fazi** (glej `../projekt/`) |
+| Tipka | Akcija |
+|---|---|
+| **W A S D** / puščice | premikanje |
+| **Shift** | sprint (1.6× hitreje) |
+| **Levi klik** (drži) | streljanje proti miški |
+| **Space** | skok čez zid (cooldown 3 s) |
+| **P** | pavza |
+| **R** | nova igra |
+| **F11** | cel zaslon |
+| **ENTER** | začetek igre na začetnem zaslonu |
 
-Tedni 2–8 nadgrajujejo **tvojo kopijo** te mape, ne predmetni `starter/` na GitHubu. Pregled: [`../TEDENSKI-NACRT.md`](../TEDENSKI-NACRT.md), vaje: [`../lab02/`](../lab02/) … [`../lab08/`](../lab08/).
+## Kako poteka igra
 
-## Naloga tedna 1
+- Igralec ima **3 HP**. Ob dotiku sovražnika ali njegovega izstrelka izgubi 1 HP in je za kratek čas nedotakljiv.
+- Vsak val ima naključno postavljene **zidove**. Sovražniki se pojavijo ob robu ringa in poiščejo pot okoli zidov do tebe.
+- Ko pobiješ vse sovražnike, se odpre **portal**. Ko stopiš vanj, se začne naslednji val.
+- Vsak val ima več sovražnikov kot prejšnji.
+- Ko izgubiš vse HP, je **GAME OVER**. Najboljših 5 rezultatov se shrani v brskalnik.
 
-1. Zaženi igro in preveri WASD.
-2. Preberi komentarje v `game.js` (slovenščina).
-3. Izpolni osnutek GDD: `../docs/GDD-predloga.md` (Zombie Survival ali Dungeon Escape).
-4. (Opcijsko) spremeni barvo ali hitrost igralca — in v enem stavku razloži, *kaj* si spremenil.
+## Sovražniki
 
-## Priprava na teden 2
+| Sovražnik | Opis | HP | Točke |
+|---|---|---|---|
+| **Walker** | počasen, a trpežen | 2 | 150 |
+| **Runner** | hiter (od 2. vala) | 1 | 100 |
+| **Jumper** | hiter in skoči čez zid (od 6. vala) | 1 | 200 |
 
-- Kje v kodi bi dodal sovražnika (`x, y, w, h`)?
-- Uredi si Git: prvi commit “teden 1: starter teče”.
+## Bossi
 
-Več: `../TEDENSKI-NACRT.md`, `../DIDAKTIKA-AI.md`.
+V bossovih valih ni zidov in drugih sovražnikov, samo ti in boss.
 
-# Stay Alive 1 — P16 (teden 2)
+| Val | Boss | Napad | HP | Točke |
+|---|---|---|---|---|
+| **5** | Boss 1 | stoji pri miru in meče **bankovce**: tri proti tebi, vsak četrti napad pa krog na vse strani | 50 | 2000 |
+| **10** | Boss 2 | z rdečo črto pokaže smer, nato se **zaleti** čez ring | 60 | 4000 |
+| **15** | Boss 3 | se zaletava kot Boss 2, po zaletu meče **matične plošče**; po ringu so **ognjene ovire** | 80 | 6000 |
 
-Top-down survival igra za **P16 Razvoj računalniških iger** (HTML5 Canvas + vanilla JavaScript, brez knjižnic).
+Ko ima boss manj kot pol HP, postane hitrejši. Vsak boss ima svojo glasbo.
 
-## Kaj že dela
+## Predmeti za pobrat
 
-- Temno platno (Canvas), centrirano na strani
-- Igralec na platnu + osnovni debug izpis zaokroženih koordinat `(x, y)` in stanja `SPRINT`
-- Premikanje: **W A S D** in **puščice**, z normalizirano diagonalo in omejitvijo na rob platna
-- Sprint ob držanju **Shift** (`1.6×` hitrost glede na `PLAYER_SPEED`)
-- Koda razdeljena v ES module v `js/` z game loopom (`requestAnimationFrame` in delta time)
+| Predmet | Kdaj se pojavi | Učinek |
+|---|---|---|
+| **Healing** | vsakih 15 s na naključnem mestu | +1 HP (pobereš ga samo, če nimaš polnega HP) |
+| **Metek** | samo v bossovem valu, z majhno verjetnostjo ob zadetku bossa | 8 s **2× hitrejše streljanje**; ne prenese se v naslednji val |
 
-## Zagon
+## Zgradba projekta
 
-Ker projekt uporablja ES module (`type="module"`), ga ni mogoče odpreti neposredno prek `file://`.
-
-Iz mape `starter/` zaženi lokalni strežnik (npr. VS Code Live Server, `npx http-server -p 8080` ali `npx serve .`):
-npx http-server -p 8080
-
-Odpri brskalnik na naslovu, ki ga izpiše strežnik (npr. http://localhost:8080 ali Live Server URL).
-
-Kontrole
-W / A / S / D ali puščice — premikanje igralca (normalizirana diagonala, omejeno na rob platna)
-Shift (med premikanjem) — sprint (1.6× hitrost)
-
-Kaj je novega glede na teden 1
-Kodo sem iz enega game.js razdelil v 6 ES modulov v mapi js/ (config.js, world.js, input.js, player.js, render.js, game.js).
-Dodal sem podporo za arrow keys, sprint s tipko Shift in konstanti v js/config.js.
-Na platno sem dodal debug izpis koordinat (x, y) in SPRINT.
-
-Avtor
-Tin Mucik
+```
+starter/
+├── index.html          stran s platnom
+├── style.css           izgled strani
+├── assets/
+│   ├── slike/          slike likov, predmetov in ozadja
+│   └── zvoki/          zvoki in glasba
+└── js/
+    ├── game.js         glavna zanka in ponastavitev igre
+    ├── config.js       vse nastavitve (hitrosti, HP, vali, bossi …)
+    ├── world.js        trenutno stanje igre
+    ├── input.js        tipkovnica in miška
+    ├── player.js       premikanje in skok igralca
+    ├── bullets.js      streljanje igralca
+    ├── enemies.js      vali in premikanje sovražnikov
+    ├── boss.js         napadi bossov
+    ├── pathfinding.js  iskanje poti okoli zidov (BFS)
+    ├── walls.js        naključni zidovi
+    ├── fires.js        ognjene ovire (Boss 3)
+    ├── heals.js        healing
+    ├── powerups.js     metek (hitrejše streljanje)
+    ├── portal.js       portal do naslednjega vala
+    ├── collision.js    trki (AABB)
+    ├── render.js       risanje vsega na zaslon in HUD
+    ├── images.js       nalaganje slik
+    ├── sound.js        zvoki in glasba
+    └── scores.js       lestvica najboljših rezultatov
+```

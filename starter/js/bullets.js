@@ -53,7 +53,7 @@ export function updateBullets(dt) {
     // Odstrani izstrelek, če je popolnoma izven meja platna
     const outOfBounds = b.x + b.w < 0 || b.x > W || b.y + b.h < 0 || b.y > H;
 
-    // Opcijsko (Korak 4): izstrelek izgine ob trku z oviro
+    // izstrelek izgine ob trku z oviro
     const hitWall = walls.some((wall) => aabbOverlap(b, wall));
 
     // Preveri trk izstrelka s katerimkoli aktivnim sovražnikom
