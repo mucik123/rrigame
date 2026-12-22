@@ -63,8 +63,14 @@ export function switchMusic(name) {
 
   music.pause();
   music = next;
-  music.currentTime = 0; // nova glasba se začne od začetka
+  // Boss glasba se začne od začetka, navadna pa nadaljuje, kjer se je ustavila
+  if (music !== tracks.normal) music.currentTime = 0;
   startMusic();
+}
+
+// Ob novi igri: navadna glasba se začne od začetka
+export function resetMusic() {
+  tracks.normal.currentTime = 0;
 }
 
 // Zažene glasbo ali jo nadaljuje, kjer se je ustavila

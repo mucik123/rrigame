@@ -8,7 +8,7 @@ import { updatePowerups } from "./powerups.js";
 import { updatePortal } from "./portal.js";
 import { HEAL_INTERVAL } from "./config.js";
 import { draw } from "./render.js";
-import { pauseMusic, playSound, stopSound } from "./sound.js";
+import { pauseMusic, playSound, resetMusic, stopSound } from "./sound.js";
 import { saveScore } from "./scores.js";
 import { updateDistances } from "./pathfinding.js";
 import { updateHazards } from "./boss.js";
@@ -29,6 +29,7 @@ export function resetGame() {
   // Ponastavi rezultat, val in sovražnike za 1. val
   world.score = 0;
   world.portal = null; // ob ponovnem zagonu ni portala
+  resetMusic(); // glasba se začne od začetka (pred spawnWave, ki zamenja glasbo)
   spawnWave(1);
 
   // Počisti vse aktivne izstrelke in ponastavi časovnike
