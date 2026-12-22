@@ -19,7 +19,7 @@ function spawnHeal() {
     const hitsWall = walls.some((wall) => aabbOverlap(heal, wall));
     const hitsPlayer = aabbOverlap(heal, player);
     // Healing ne sme biti pod bossom, ker ga ne bi mogel varno pobrati
-    const hitsBoss = world.enemies.some((e) => e.kind === "boss" && aabbOverlap(heal, e));
+    const hitsBoss = world.enemies.some((e) => e.kind.startsWith("boss") && aabbOverlap(heal, e));
 
     const hitsFire = world.fires.some((fire) => aabbOverlap(heal, fire)); // tudi v ognju ne
 

@@ -11,6 +11,7 @@ export function trySpawnPowerup() {
   if (Math.random() > POWERUP_CHANCE) return; // tokrat nič
 
   // Poskusi nekaj naključnih mest, dokler ne najdeš prostega
+  // Od širine in višine odšteje POWERUP_SIZE, da metek ne gleda čez rob platna.
   for (let attempt = 0; attempt < 30; attempt++) {
     const powerup = {
       x: Math.random() * (W - POWERUP_SIZE),
@@ -19,11 +20,12 @@ export function trySpawnPowerup() {
       h: POWERUP_SIZE,
     };
 
+    //Tako preveri, da metek ni v zidu, pod igralcem (tam bi ga takoj pobral), pod bossom (tam ga ne moreš varno pobrati) in v ognju.
     const hitsWall = walls.some((wall) => aabbOverlap(powerup, wall));
     const hitsPlayer = aabbOverlap(powerup, player);
     const hitsBoss = world.enemies.some((e) => aabbOverlap(powerup, e));
     const hitsFire = world.fires.some((fire) => aabbOverlap(powerup, fire));
-
+    // Če je mesto prosto, dodaj metek na seznam powerups
     if (!hitsWall && !hitsPlayer && !hitsBoss && !hitsFire) {
       powerups.push(powerup);
       return;
