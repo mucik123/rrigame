@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">
+  <defs>
+    <!-- Bakrena konica -->
+    <linearGradient id="konica" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#9a3412"/>
+      <stop offset="0.35" stop-color="#fb923c"/>
+      <stop offset="0.6" stop-color="#ea580c"/>
+      <stop offset="1" stop-color="#7c2d12"/>
+    </linearGradient>
+    <!-- Medeninast tulec -->
+    <linearGradient id="tulec" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#a16207"/>
+      <stop offset="0.3" stop-color="#fde68a"/>
+      <stop offset="0.55" stop-color="#facc15"/>
+      <stop offset="1" stop-color="#854d0e"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Metek je obrnjen poševno, konica kaže desno gor -->
+  <g transform="rotate(35 32 32)" stroke="#1c1917" stroke-width="1.5" stroke-linejoin="round">
+    <!-- Konica -->
+    <path d="M24 24 C24 12 28 5 32 3 C36 5 40 12 40 24 Z" fill="url(#konica)"/>
+    <!-- Tulec -->
+    <rect x="24" y="24" width="16" height="30" fill="url(#tulec)"/>
+    <!-- Žlebiček na tulcu -->
+    <rect x="24" y="47" width="16" height="3" fill="#854d0e"/>
+    <!-- Dno tulca (rob) -->
+    <rect x="22" y="54" width="20" height="6" rx="1" fill="url(#tulec)"/>
+    <!-- Odsev svetlobe -->
+    <rect x="28" y="27" width="2.5" height="18" fill="#fffbeb" stroke="none" opacity="0.8"/>
+  </g>
+</svg>

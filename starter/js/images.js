@@ -12,6 +12,7 @@ const IMAGE_FILES = {
   denar: "assets/slike/denar.png", // bankovec, ki ga strelja boss
   izstrelek: "assets/slike/izstrelek.png", // izstrelek (slika naj kaže v desno)
   heal: "assets/slike/heal.png", // healing na tleh (+1 HP)
+  metek: "assets/slike/metek.svg", // metek na tleh (2x hitrejše streljanje)
   ozadje: "assets/slike/ozadje.png", // ozadje čez celo platno
   zid: "assets/slike/zid.png", // vzorec zidu (se ponavlja)
   portal: "assets/slike/portal.png", // portal do naslednjega vala

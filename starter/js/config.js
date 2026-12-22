@@ -28,6 +28,11 @@ export const HEAL_INTERVAL = 15; // na koliko sekund se pojavi nov healing
 export const HEAL_MAX = 1; // največ healingov hkrati na tleh
 export const HEAL_AMOUNT = 1; // koliko HP doda en healing
 
+export const POWERUP_SIZE = 30; // velikost metka na tleh (širina in višina v px)
+export const POWERUP_CHANCE = 0.04; // verjetnost, da se ob zadetku bossa pojavi metek (0.04 = 4 %)
+export const POWERUP_MAX = 1; // največ metkov hkrati na tleh
+export const POWERUP_DURATION = 8; // koliko sekund je streljanje 2x hitrejše
+
 // Tipa sovražnikov: walker (trpežnejši, počasnejši) in runner (hitrejši, 1 HP)
 export const KINDS = {
   walker: {

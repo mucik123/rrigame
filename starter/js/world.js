@@ -38,6 +38,8 @@ export const world = {
   portal: null, // portal do naslednjega vala (null = ni portala)
   heals: [], // healingi, ki ležijo na tleh
   healTimer: HEAL_INTERVAL, // odštevanje do naslednjega healinga
+  powerups: [], // metki na tleh (samo v boss fightu)
+  rapidTimer: 0, // preostali čas 2x hitrejšega streljanja
   mouse: {
     x: 0,
     y: 0,

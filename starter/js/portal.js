@@ -44,6 +44,8 @@ export function updatePortal() {
   if (world.portal && aabbOverlap(player, world.portal)) {
     world.portal = null;
     world.bullets.length = 0; // počisti stare izstrelke
+    world.rapidTimer = 0; // hitro streljanje se ne prenese v naslednji val
+    world.powerups.length = 0; // metki na tleh tudi ne
     spawnWave(world.wave + 1);
   }
 }

@@ -170,6 +170,21 @@ export function draw() {
     ctx.fillRect(heal.x + 4, heal.y + heal.h / 2 - 2, heal.w - 8, 4); // vodoravna črta križca
   }
 
+  // Izris metkov na tleh: slika metek.svg (ali rumen kvadrat) z utripajočim sijem
+  const powerupImage = getImage("metek");
+  for (const p of world.powerups) {
+    ctx.save();
+    ctx.shadowColor = "#facc15";
+    ctx.shadowBlur = 15 + Math.sin(performance.now() / 150) * 8;
+    if (powerupImage) {
+      ctx.drawImage(powerupImage, p.x, p.y, p.w, p.h);
+    } else {
+      ctx.fillStyle = "#fde047";
+      ctx.fillRect(p.x, p.y, p.w, p.h);
+    }
+    ctx.restore();
+  }
+
   // Izris ognjenih ovir: slika ogenj.png (če obstaja) ali oranžen pravokotnik; plamen niha v višino
   const fireImage = getImage("ogenj");
   for (const fire of world.fires) {
@@ -342,7 +357,8 @@ export function draw() {
     const hudX = W - 176;
     const hudY = 10;
     const hudW = 164;
-    const hudH = 84; // višje kot prej, da gre zraven še vrstica za skok
+    // Višje, da gre zraven vrstica za skok, in še ena, ko je hitro streljanje vklopljeno
+    const hudH = world.rapidTimer > 0 ? 101 : 84;
 
     // Temen pravokotnik za boljšo berljivost HUD-a
     ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
@@ -374,6 +390,12 @@ export function draw() {
     } else {
       ctx.fillStyle = "#22c55e"; // zelena, ko lahko skočiš
       ctx.fillText("SKOK: pripravljen", barX, barY + barH + 51);
+    }
+
+    // Preostali čas 2x hitrejšega streljanja
+    if (world.rapidTimer > 0) {
+      ctx.fillStyle = "#fde047";
+      ctx.fillText(`STRELI 2x: ${Math.ceil(world.rapidTimer)} s`, barX, barY + barH + 68);
     }
   }
 

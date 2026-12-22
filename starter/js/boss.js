@@ -106,6 +106,7 @@ export function updateHazards(dt) {
   if (enemies.length === 0) {
     hazards.length = 0;
     world.fires.length = 0;
+    world.powerups.length = 0; // tudi metki na tleh izginejo
   }
 
   for (let i = hazards.length - 1; i >= 0; i--) {

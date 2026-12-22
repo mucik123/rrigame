@@ -2,6 +2,7 @@ import { BULLET_COOLDOWN, BULLET_SIZE, BULLET_SPEED, POINTS_PER_KILL, walls } fr
 import { aabbOverlap } from "./collision.js";
 import { world } from "./world.js";
 import { playSound } from "./sound.js";
+import { trySpawnPowerup } from "./powerups.js";
 
 // Izstreli nov projektil iz središča igralca proti trenutnemu položaju miške
 export function shoot() {
@@ -33,7 +34,8 @@ export function shoot() {
   });
 
   // Ponastavi cooldown, da prepreči neskončen rafal vsak frejm
-  world.shotTimer = BULLET_COOLDOWN;
+  // S pobranim metkom je cooldown pol krajši (2x hitrejše streljanje)
+  world.shotTimer = world.rapidTimer > 0 ? BULLET_COOLDOWN / 2 : BULLET_COOLDOWN;
 
   playSound("strel"); // zvok strela
 }
@@ -61,6 +63,9 @@ export function updateBullets(dt) {
       if (aabbOverlap(b, enemy)) {
         hitEnemy = true;
         enemy.hp -= 1; // zmanjšaj zdravje zadetega sovražnika
+
+        // Samo med boss fightom: ob zadetku bossa se lahko pojavi metek na tleh
+        if (enemy.kind.startsWith("boss") && enemy.hp > 0) trySpawnPowerup();
 
         // Če sovražnik nima več HP, ga odstrani in prištej njegove točke
         if (enemy.hp <= 0) {

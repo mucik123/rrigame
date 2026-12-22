@@ -4,6 +4,7 @@ import { updatePlayer } from "./player.js";
 import { spawnWave, updateEnemies, updateEnemy } from "./enemies.js";
 import { shoot, updateBullets } from "./bullets.js";
 import { updateHeals } from "./heals.js";
+import { updatePowerups } from "./powerups.js";
 import { updatePortal } from "./portal.js";
 import { HEAL_INTERVAL } from "./config.js";
 import { draw } from "./render.js";
@@ -38,6 +39,10 @@ export function resetGame() {
   world.heals.length = 0;
   world.healTimer = HEAL_INTERVAL;
 
+  // Počisti metke na tleh in izklopi hitro streljanje
+  world.powerups.length = 0;
+  world.rapidTimer = 0;
+
   stopSound("konec"); // ustavi zvok GAME OVER, če se še predvaja
 
   world.state = "PLAYING";
@@ -50,6 +55,9 @@ function update(dt) {
 
   // Pojavljanje in pobiranje healingov (+1 HP)
   updateHeals(dt);
+
+  // Pobiranje metkov (2x hitrejše streljanje) in odštevanje njihovega učinka
+  updatePowerups(dt);
 
   // Izračunaj poti okoli zidov do igralca
   updateDistances();
